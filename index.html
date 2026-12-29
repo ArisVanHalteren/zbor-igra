@@ -329,9 +329,9 @@ textarea{width:100%;min-height:84px;border-radius:14px;border:2px solid var(--li
 
 .wrap{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 /* ---- today, chapters, path ---- */
-.today{display:grid;gap:12px;margin-bottom:18px}
+.todo{display:grid;gap:12px;margin-bottom:18px}
 .tnote{margin:0;text-align:center;font-weight:700;font-size:.85rem;color:var(--on-bg-muted)}
-.today .btn svg{width:22px;height:22px}
+.todo .btn svg{width:22px;height:22px}
 .chap{margin-top:14px}
 .chh{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.18);font-weight:900;font-size:1rem;text-align:left}
 .chh span{flex:1}
@@ -392,6 +392,18 @@ p.fmk{margin:0;font-weight:800}
 .seg button[aria-pressed="true"]{background:var(--card);box-shadow:0 2px 4px rgba(0,0,0,.15)}
 .segx{text-align:center;font-size:1.3rem}
 .st em{display:block;font-style:normal;text-transform:none;letter-spacing:0;font-weight:700;color:var(--muted);font-size:.74rem}
+/* ---- plan for today ---- */
+.plan{display:flex;gap:8px;justify-content:center}
+.plan span{font-weight:800;font-size:.8rem;color:var(--on-bg-muted);border:2px solid rgba(255,255,255,.2);border-radius:99px;padding:4px 12px}
+.plan span.ok{background:var(--good);border-color:var(--good);color:#fff}
+.plan span.ok::before{content:"✓ "}
+.donec{background:var(--good);color:#fff;border-radius:20px;padding:14px 16px;text-align:center}
+.donec b{display:block;font-size:1.2rem;font-weight:900}
+.donec span{font-weight:700;font-size:.92rem;line-height:1.35}
+.unlock.gold{background:var(--gold);color:var(--ink)}
+.fade{font-weight:900;font-size:.7rem;background:#ff7a4d;color:var(--ink);border-radius:8px;padding:2px 8px}
+.skip{display:block;width:100%;margin-top:12px;padding:12px;font-weight:800;color:var(--muted);text-decoration:underline}
+.node.sq + .sname{margin-top:8px}
 </style>
 </head><body>
 <div class="wrap" id="app"></div>
@@ -1017,13 +1029,19 @@ const I = {
 
 /* ================= Saved progress (this device) ================= */
 const KEY = "zbor-igra-v1";
-function fresh(){ return {v:4, xp:0, units:{}, badges:{}, days:{}, blitzBest:0, rounds:0, perfect:0, bestCombo:0, fastestMatch:0,
-  miss:{}, vocab:{}, learned:{}, bestStreak:0, cleared:0, script:"both", clock:true, openAll:false, abc:{}, pat:{}, reviews:0}; }
+function fresh(){ return {v:5, xp:0, units:{}, badges:{}, days:{}, blitzBest:0, rounds:0, perfect:0, bestCombo:0, fastestMatch:0,
+  miss:{}, vocab:{}, learned:{}, bestStreak:0, cleared:0, script:"both", clock:true, openAll:false, abc:{}, pat:{}, talk:{}, cp:{}, fix:{}, today:null, reviews:0}; }
 /* older saves have no review schedule: spread what's already known over the coming week, and what isn't over the next few days */
 function migrate(d){
   d=migrate3(d);
   // v4 teaches fala and chao in place of blagodaram and prijatno: same slots, but new words, so they start again
   if(d.v<4){ ["greet.w2","greet.w7"].forEach(k=>{ delete d.vocab[k]; delete d.miss[k]; if(((d.units||{}).greet||{}).plays) d.vocab[k]={c:0,w:0,t:0,b:0,d:dayNum()}; }); d.v=4; }
+  // v5: anything met in a finished unit but never asked now gets a review day; chapters already reached stay open
+  if(d.v<5){ const has=id=>((d.units[id]||{}).stars||0)>0, td=dayNum(); let k=0;
+    UNITS.forEach(u=>{ if(has(u.id)) u.items.forEach(it=>{ if(!d.vocab[it.key]) d.vocab[it.key]={c:0,w:0,t:0,b:0,d:td+1+(k++%6)}; }); });
+    CHAPTERS.forEach((c,ci)=>{ if(CHAPTERS.slice(ci+1).some(x=>x.stops.some(has))) d.cp[ci]="open"; });
+    TALKS.forEach((t,i)=>{ if(has("t:"+t.id)) d.talk[t.id]={b:1,d:td+1+i}; });
+    d.v=5; }
   return d;
 }
 function migrate3(d){
@@ -1038,26 +1056,19 @@ function migrate3(d){
 }
 const saved = store.get(KEY, null);
 if(saved && (saved.v||0)<3) store.set(KEY+"-before-v3", saved);
-let G = migrate(saved||{v:4});
+let G = migrate(saved||{v:5});
 // units played before flashcards existed count as already studied
 Object.entries(G.units).forEach(([id,r])=>{ if(r && r.plays>0) G.learned[id]=true; });
 const save = () => store.set(KEY, G);
 const U = id => G.units[id] || (G.units[id] = {stars:0, best:0, plays:0});
 const stars = id => (G.units[id]||{}).stars||0;
-const unlocked = i => G.openAll || i<=0 || stars(UNITS[i].id)>0 || stars(UNITS[i-1].id)>0;
+const unlocked = i => G.openAll || i<=0 || stars(UNITS[i].id)>0 || (stars(UNITS[i-1].id)>0 && chapOpen(STOPBY[UNITS[i].id].ci));
 const openStop = x => x.t==="unit" ? unlocked(x.ui) : G.openAll || stars(x.id)>0 || stars(UNITS[x.after].id)>0;
 const totalStars = () => STOPS.reduce((n,x)=>n+stars(x.id),0), MAXSTARS = STOPS.length*3;
 const clearedUnits = () => UNITS.filter(u=>stars(u.id)>0).length;
 const back = (n,t=Date.now()) => { const d=new Date(t); d.setHours(12,0,0,0); d.setDate(d.getDate()-n); return d.getTime(); };
-function streakDays(){
-  let k=G.days[dayKey()]?0:1, n=0;
-  while(G.days[dayKey(back(k))]){ n++; k++; }
-  return n;
-}
 const playedToday = () => !!G.days[dayKey()];
-function nextStop(){
-  return STOPS.find(x=>openStop(x)&&!stars(x.id)) || STOPS.find(x=>openStop(x)&&stars(x.id)<3) || STOPS[0];
-}
+function nextStop(){ return STOPS.find(x=>openStop(x)&&!stars(x.id)) || null; }
 
 /* ================= Vocabulary tracking ================= */
 /* Every word has a step (b) and a day it's due (d). Getting it right on or after that day moves it one step up, so the gaps grow;
@@ -1088,6 +1099,98 @@ function noteAnswer(it, ok, hard){
   } else { v.w++; v.b=0; v.d=td; G.miss[it.key]=Math.min(3,(G.miss[it.key]||0)+1); }
   v.t=Date.now();
 }
+
+/* ================= What to do next =================
+   One button decides: old words first, then anything that's slipping, then something new, and it stops you before new material piles up. */
+const today = () => { const d=dayNum(); if(!G.today || G.today.d!==d) G.today={d, ans:0, rev:0, units:0, small:0, talk:0, cpFail:0, refr:[]}; return G.today; };
+const dueCount = () => dueItems().length + duePats().length*2;
+/* weak: missed and not re-earned, never yet right, or long past its review day */
+function isWeak(it){ const v=G.vocab[it.key]; if(!v) return false; return (G.miss[it.key]||0)>0 || (v.c+v.w>0 && v.b===0) || dayNum()-v.d > Math.max(4, GAPS[v.b]); }
+const weakOf = u => u.items.filter(isWeak);
+const isShaky = u => stars(u.id)>0 && weakOf(u).length >= Math.ceil(u.items.length*0.3);
+const chapStops = ci => STOPS.filter(x=>x.ci===ci), chapDone = ci => chapStops(ci).every(x=>stars(x.id)>0), chapOpen = ci => ci===0 || G.openAll || !!G.cp[ci-1];
+/* stars: 1 = finished, 2 = most of it remembered on a later day, 3 = most of it on three separate days. Stars never go away. */
+function memoryStars(x){
+  if(x.t==="unit"){ const I_=UNITS[x.ui].items, need=Math.ceil(I_.length*0.8), at=b=>I_.filter(it=>(G.vocab[it.key]||{}).b>=b).length>=need; return at(3)?3:at(2)?2:1; }
+  const r=(x.t==="pat"?G.pat:G.talk)[x.id.slice(2)]; return r ? Math.max(1,Math.min(3,r.b)) : 1;
+}
+function refreshStars(){ const up=[]; STOPS.forEach(x=>{ const r=G.units[x.id]; if(!r||!r.stars) return; const m=memoryStars(x); if(m>r.stars){ r.stars=m; up.push(x); } }); return up; }
+const starHint = n => n>=3?"":n===2?"Last star: remember most of it on three separate days.":"Next star: remember most of it on a later day.";
+
+const PACE = {backlog:15, small:3};   // hold new units when this many reviews are still waiting
+/* nothing due and nothing new, but not played yet today: a short mix keeps the streak and the oldest words alive */
+function decide(){
+  const D=choose();
+  if(D.k==="done" && !playedToday() && Object.keys(G.vocab).length) return {k:"warm", x:D.x, label:"Quick mix", sub:"2 min", run:startWarm, why:"Nothing is due today. Ten quick ones keep your streak going."};
+  return D;
+}
+function startWarm(){
+  const L=ITEMS.filter(x=>G.vocab[x.key]).sort((a,b)=>(G.vocab[a.key].t-G.vocab[b.key].t)).slice(0,30);
+  go({mode:"warm", relaxed:true, ch:shuffle(L).slice(0,10).map(askHard)});
+}
+function choose(){
+  const t=today(), due=dueCount(), last=Math.max(0,...Object.keys(G.days).filter(k=>k!==dayKey()).map(k=>dayNum(new Date(k+"T12:00").getTime()))), gone=last?dayNum()-last:0;
+  if(due>0 && (t.rev===0 || (due>=PACE.backlog && t.rev<2))) return {k:"review", label:"Daily review", sub:due>DAILY?`${DAILY} of ${due} due`:`${due} due`, run:startDaily,
+    why: gone>=3 ? "Good to have you back. One short review and you're rolling again." : t.rev ? "One more set, so nothing piles up." : "Old words first. This is what makes them stick."};
+  const shaky=UNITS.filter(u=>isShaky(u) && !t.refr.includes(u.id)).sort((a,b)=>weakOf(b).length/b.items.length-weakOf(a).length/a.items.length)[0];
+  if(shaky && t.refr.length<1){ const n=weakOf(shaky).length; return {k:"refresh", label:`Refresh: ${esc(shaky.name)}`, sub:"2 min", run:()=>startRefresh(shaky.id), why:`${n} of these are slipping. A quick refresh before anything new.`}; }
+  const talk=TALKS.find(x=>G.talk[x.id] && G.talk[x.id].d<=dayNum());
+  if(talk && !t.talk) return {k:"talk", label:`Replay: ${esc(talk.name)}`, sub:"", run:()=>startTalk(talk.id), why:"A conversation you've had before. See how much comes back."};
+  const cp=CHAPTERS.findIndex((c,ci)=>!G.cp[ci] && chapDone(ci));
+  const ns=nextStop();
+  if(cp>=0 && (!ns || ns.ci>cp)) return t.cpFail>=2 ? {k:"done", x:null, label:"Done for today", why:"Two tries at the checkpoint is plenty for one day. Sleep on it: it's usually easier tomorrow."} : checkStep(cp);
+  if(ns){
+    const enough = ns.t==="unit" ? t.units>=1 : t.units+t.small>=PACE.small, heavy = ns.t==="unit" && due>=PACE.backlog;
+    if(!enough && !heavy) return {k:"new", x:ns, label:stopLabel(ns), sub:ns.t==="unit"?"New words":"", run:()=>startStop(ns), why:t.rev?"Review done. Now something new.":""};
+    return {k:"done", x:ns, label:"Done for today", why:heavy&&!enough?"You have plenty to remember already. Let it settle, and new words open up when the pile shrinks.":"Memory needs a night's sleep to work. Come back tomorrow and these words will be waiting."};
+  }
+  return {k:"done", x:null, label:"Done for today", why:"You've been through the whole path. Daily review keeps it alive."};
+}
+const checkStep = ci => G.fix[ci] && G.fix[ci].length
+  ? {k:"fix", label:"Practise for the checkpoint", sub:`${G.fix[ci].length} to fix`, run:()=>startFix(ci), why:"Just what you missed last time, then try the checkpoint again."}
+  : {k:"check", label:`Checkpoint: ${esc(CHAPTERS[ci].name)}`, sub:"15 questions", run:()=>startCheck(ci), why:ci+1<CHAPTERS.length?`Get 80% to open “${esc(CHAPTERS[ci+1].name)}”.`:"The last one. Get 80% to finish the path."};
+
+/* ---- streak: one missed day is forgiven if you'd played the week before; two in a row are not ---- */
+function streakInfo(){
+  let k=G.days[dayKey()]?0:1, n=0, since=99; const saved=[];
+  for(;;){
+    if(G.days[dayKey(back(k))]){ n++; since++; k++; }
+    else if(since>=6 && G.days[dayKey(back(k+1))]){ saved.push(k); since=0; k++; }
+    else break;
+  }
+  if(!n) saved.length=0;
+  return {n, saved, risk:!G.days[dayKey()] && saved.includes(1)};
+}
+const streakDays = () => streakInfo().n;
+
+/* ---- refresh, checkpoint and checkpoint practice ---- */
+const askHard = (it,j) => it.kind==="w" ? makeCh(j%2&&canSpell(it)?"spell":"pickMk", it) : makeCh(j%2&&!it.pat?"build":"cloze", it);
+function startRefresh(id){
+  const u=UNITS.find(x=>x.id===id), w=weakOf(u).sort((a,b)=>(G.miss[b.key]||0)-(G.miss[a.key]||0)).slice(0,8); if(!w.length) return home();
+  const cards=w.filter(it=>(G.miss[it.key]||0)>0).slice(0,3).map(it=>({type:"card",it}));
+  go({mode:"refresh", uid:id, relaxed:true, ch:[...cards, ...shuffle(w).map(askHard)]});
+}
+function startCheck(ci){
+  const L=chapStops(ci), I_=L.filter(x=>x.t==="unit").flatMap(x=>UNITS[x.ui].items), P=L.filter(x=>x.t==="pat").flatMap(x=>PAT[x.id.slice(2)].items);
+  const p=shuffle(P).slice(0,3), s=weakFirst(I_.filter(x=>x.kind==="s")).slice(0,4), w=[...weakFirst(I_.filter(x=>x.kind==="w")).slice(0,4)];
+  shuffle(I_.filter(x=>x.kind==="w"&&!w.includes(x))).slice(0,15-p.length-s.length-w.length).forEach(x=>w.push(x));
+  go({mode:"check", ci, relaxed:true, ch:shuffle([...w.map(askHard),...s.map(askHard),...p.map(askHard)])});
+}
+function startFix(ci){
+  const L=(G.fix[ci]||[]).map(k=>ITEM[k]).filter(Boolean); if(!L.length) return startCheck(ci);
+  const ch=[]; chunk(L,3).forEach(g=>{ g.filter(it=>!it.pat).forEach(it=>ch.push({type:"card",it})); shuffle(g).forEach((it,j)=>ch.push(askHard(it,j))); });
+  go({mode:"fix", ci, relaxed:true, ch});
+}
+function checkSheet(ci){
+  const ready=chapStops(ci).filter(x=>x.t==="unit").every(x=>stars(x.id)>0), st=G.cp[ci], nx=CHAPTERS[ci+1], sc=document.createElement("div"); sc.className="scrim";
+  sc.innerHTML=`<div class="sheet" role="dialog" aria-label="Checkpoint"><div class="grab"></div><h2>Checkpoint</h2><p class="sub">${esc(CHAPTERS[ci].name)} · 15 mixed questions, no hearts, no clock</p>
+    <p class="rule">${st==="pass"?"Passed. Play it again any time to see what's still there.":nx?`Get 80% to open “${esc(nx.name)}”. If you miss it, you'll practise only what went wrong and try again.`:"Get 80% to finish the path."}</p>
+    ${ready||G.openAll?`<button class="btn" id="cGo">${st==="pass"?"Play again":"Start"}</button>`:`<button class="btn cream" disabled>Finish the units in this chapter first</button>`}
+    ${ready&&!st&&nx?`<button class="skip" id="cSkip">Skip it and open the next chapter</button>`:""}</div>`;
+  document.body.appendChild(sc); sc.onclick=e=>{ if(e.target===sc) sc.remove(); };
+  const g=sc.querySelector("#cGo"), k=sc.querySelector("#cSkip"); if(g) g.onclick=()=>{ sc.remove(); startCheck(ci); }; if(k) k.onclick=()=>{ sc.remove(); skipCheck(ci); };
+}
+function skipCheck(ci){ G.cp[ci]="skip"; delete G.fix[ci]; save(); openCh=new Set([ci+1]); home(); }
 
 /* ================= Levels ================= */
 const xpFor = L => 500*(L-1)*L;               // total XP needed to reach level L
@@ -1188,15 +1291,14 @@ let openCh=null;
 function home(){
   view="home"; stopTimers(); R=null;
   const L=levelOf(G.xp), t=titleOf(L), lo=xpFor(L), hi=xpFor(L+1), pct=Math.min(100,(G.xp-lo)/(hi-lo)*100);
-  const ns=nextStop(), due=dueItems().length+duePats().length*2, sd=streakDays(), tr=trickyItems(), abc=ABC.filter(a=>G.abc[a.id]).length+(G.abc.signs?1:0);
+  const ns=nextStop(), D=decide(), T_=today(), si=streakInfo(), sd=si.n, tr=trickyItems(), abc=ABC.filter(a=>G.abc[a.id]).length+(G.abc.signs?1:0);
   const any=Object.keys(G.vocab).length>0, pos=["c","r","c","l"];
-  if(openCh===null) openCh=new Set([ns.ci]);
+  if(openCh===null) openCh=new Set([ns?ns.ci:0]);
   app.innerHTML = topbar() + `
-    <div class="today">
-      ${due?`<button class="btn" id="playDaily">${I.loop} Daily review<small>${due>DAILY?`${DAILY} of ${due} due`:`${due} due`}</small></button>
-        <button class="btn cream" id="playNext">${stopLabel(ns)}</button>
-        <p class="tnote">Review first, then something new. That order is what makes words stick.</p>`
-      :`<button class="btn" id="playNext">${stopLabel(ns)}</button>${any?`<p class="tnote">Nothing due for review right now. Good time for something new.</p>`:""}`}
+    <div class="todo">
+      ${D.k==="done"?`<div class="donec"><b>Done for today</b><span>${D.why}</span></div>${D.x?`<button class="btn cream" id="playMore">One more anyway<small>${esc(D.x.name)}</small></button>`:""}`
+      :`<button class="btn" id="playNext">${D.k==="review"?I.loop:""} ${D.label}${D.sub?`<small>${D.sub}</small>`:""}</button>${D.why?`<p class="tnote">${D.why}</p>`:""}`}
+      ${any?`<div class="plan"><span class="${T_.rev||!dueCount()?"ok":""}">Review</span><span class="${T_.units||T_.small?"ok":""}">Something new</span><span class="${playedToday()?"ok":""}">Streak</span></div>`:""}
     </div>
     <div class="player">
       <div class="prow">
@@ -1207,7 +1309,7 @@ function home(){
       <div class="streak">
         <div class="sbig">${I.flame(sd>0)}<div class="num"><b>${sd}</b><span>day streak${G.bestStreak>sd?` · best ${G.bestStreak}`:""}</span></div></div>
         <div class="week">${weekDots()}</div>
-        <p class="snote">${playedToday()?"You've played today. Streak safe.":sd?"Play today to keep your streak going.":"Play today to start a streak."}</p>
+        <p class="snote">${si.risk?"You missed yesterday. Play today and your streak survives.":playedToday()?"You've played today. Streak safe.":sd?"Play today to keep your streak going.":"Play today to start a streak."}</p>
       </div>
       <div class="chips">
         <div class="chip">${I.bookInk.replace(/#2b1608/g,"#c98b00")}<div class="num">${knownCount()}<span>known</span></div></div>
@@ -1220,7 +1322,7 @@ function home(){
       <div class="side"><div><b>Read Cyrillic</b><span>${abc===6?"All 31 letters done":`${abc} of 6 short lessons done`}</span></div><button class="btn cream" id="goAbc">${abc?"Open":"Start"}</button></div>
       <div class="side"><div><b>Blitz · 60 seconds</b><span>Best <span class="num">${fmt(G.blitzBest)}</span></span></div><button class="btn cream" id="playBlitz">Go</button></div>
     </div>
-    ${CHAPTERS.map((c,ci)=>{ const list=STOPS.filter(x=>x.ci===ci), dn=list.filter(x=>stars(x.id)).length, op=openCh.has(ci);
+    ${CHAPTERS.map((c,ci)=>{ const list=chapStops(ci), dn=list.filter(x=>stars(x.id)).length, op=openCh.has(ci);
       return `<section class="chap"><button class="chh" data-ch="${ci}" aria-expanded="${op}"><span>${ci+1}. ${esc(c.name)}</span><em class="num">${dn} of ${list.length}</em>${I.chev}</button>
       ${op?`<div class="map"><svg class="trail" aria-hidden="true"></svg>${list.map((x,i)=>{
         const s=stars(x.id), lock=!openStop(x), cur=x===ns, cls=(lock?"locked":cur?"cur":s===3?"done3":"")+(x.t==="unit"?"":" sq");
@@ -1229,10 +1331,12 @@ function home(){
           ${cur?`<div class="tag-cur">${s?"Next":x.t==="unit"?ACT.unit(x):x.t==="pat"?"Pattern":"Talk"}</div>`:""}
           <button class="node ${cls}" data-stop="${x.id}" aria-label="${esc(x.name)}${lock?", locked":`, ${s} stars`}">${face}</button>
           <div class="stars">${[1,2,3].map(n=>I.star(s>=n)).join("")}</div>
-          <div class="sname">${esc(x.name)}</div></div>`;}).join("")}</div>`:""}</section>`; }).join("")}`;
+          <div class="sname">${esc(x.name)}</div>${x.t==="unit"&&isShaky(UNITS[x.ui])?`<div class="fade">Needs a refresh</div>`:""}</div>`;}).join("")}
+        <div class="stop ${pos[list.length%4]} ${chapDone(ci)||G.cp[ci]?"":"lockd"}"><button class="node sq ${G.cp[ci]==="pass"?"done3":(D.k==="check"||D.k==="fix")&&!G.cp[ci]?"cur":chapDone(ci)||G.cp[ci]?"":"locked"}" data-cp="${ci}" aria-label="Checkpoint">${I.trophy.replace(/#2b1608/g,"currentColor")}</button><div class="sname">Checkpoint${G.cp[ci]==="pass"?" passed":""}</div></div></div>`:""}</section>`; }).join("")}`;
   bindTop(); applyCyr();
   const on=(id,f)=>{ const e=document.getElementById(id); if(e) e.onclick=f; };
-  on("playNext",()=>startStop(ns)); on("playDaily",startDaily); on("playBlitz",startBlitz); on("playReview",startReview); on("goAbc",()=>alphabetView());
+  on("playNext",D.run); on("playMore",()=>startStop(D.x));
+  app.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>checkSheet(+b.dataset.cp)); on("playBlitz",startBlitz); on("playReview",startReview); on("goAbc",()=>alphabetView());
   app.querySelectorAll("[data-stop]").forEach(b=>b.onclick=()=>stopSheet(STOPBY[b.dataset.stop]));
   app.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ const c=+b.dataset.ch; openCh.has(c)?openCh.delete(c):openCh.add(c); const y=window.scrollY; home(); window.scrollTo(0,y); });
   requestAnimationFrame(drawTrail);
@@ -1253,12 +1357,12 @@ window.addEventListener("resize", ()=>{ if(view==="home") drawTrail(); });
 const ruleTable = p => `<ul class="wl">${p.rows.map(([l,e])=>`<li><div>${T(l,toCyr(l))}</div><div class="en">${esc(e)}</div></li>`).join("")}</ul>${p.foot?`<p class="foot">${esc(p.foot)}</p>`:""}`;
 function stopSheet(x){
   const lock=!openStop(x), rec=G.units[x.id]||{stars:0,best:0,plays:0}, id=x.id.slice(2);
-  const lockBtn=`<button class="btn cream" disabled>Locked: earn a star in ${esc(UNITS[Math.max(0,x.after)].name)}</button>`;
+  const lockBtn=`<button class="btn cream" disabled>${chapOpen(x.ci)?`Locked: finish ${esc(UNITS[Math.max(0,x.after)].name)} first`:`Locked: pass the ${esc(CHAPTERS[x.ci-1].name)} checkpoint`}</button>`;
   let sub, body, acts;
   if(x.t==="unit"){ const u=UNITS[x.ui];
     sub=`Unit ${x.ui+1} · ${u.words.length} words${u.sentences.length?` · ${u.sentences.length} sentences`:""}`;
     acts=`<div class="two"><button class="btn cream" id="sheetLearn">Flashcards</button><button class="btn" id="sheetPlay">${G.learned[u.id]?(rec.plays?"Play again":"Play"):"Learn & play"}</button></div>`;
-    body=`<ul class="wl">${u.items.map(it=>`<li><div>${mk(it)}</div><div class="en">${esc(it.en)}<i class="st ${status(it)}">${status(it)==="new"?"not yet":status(it)}</i></div></li>`).join("")}</ul>`;
+    body=`${stars(u.id)&&weakOf(u).length?`<button class="btn good" id="sheetRef" style="margin-top:12px">Refresh weak words (${weakOf(u).length})</button>`:""}${stars(u.id)&&stars(u.id)<3?`<p class="foot">${starHint(stars(u.id))}</p>`:""}<ul class="wl">${u.items.map(it=>`<li><div>${mk(it)}</div><div class="en">${esc(it.en)}<i class="st ${status(it)}">${status(it)==="new"?"not yet":status(it)}</i></div></li>`).join("")}</ul>`;
   } else if(x.t==="pat"){ const p=PAT[id]; sub="Pattern · how sentences are put together"; acts=`<button class="btn" id="sheetPlay">${rec.plays?"Practise again":"Learn & practise"}</button>`; body=`<p class="rule">${esc(p.rule)}</p>${ruleTable(p)}`;
   } else { const t=TALK[id]; sub=`Conversation · ${esc(t.where)}`; acts=`<button class="btn" id="sheetPlay">${rec.plays?"Play again":"Start"}</button>`;
     body=rec.stars?`<ul class="wl script">${t.steps.filter(s=>!s.get).map(s=>{ const l=s.them||(s.you||s.o)[0]; return `<li class="${s.them?"":"me"}"><div>${T(l[0],toCyr(l[0]),true)}<span class="en2">${esc(l[1])}</span></div></li>`; }).join("")}</ul>`:""; }
@@ -1269,6 +1373,7 @@ function stopSheet(x){
   document.body.appendChild(sc); applyCyr();
   sc.onclick=e=>{ if(e.target===sc) sc.remove(); };
   const p=sc.querySelector("#sheetPlay"); if(p) p.onclick=()=>{ sc.remove(); startStop(x); };
+  const rf=sc.querySelector("#sheetRef"); if(rf) rf.onclick=()=>{ sc.remove(); startRefresh(x.id); };
   const l=sc.querySelector("#sheetLearn"); if(l) l.onclick=()=>{ sc.remove(); learnUnit(x.ui, false); };
 }
 function enterUnit(i){ if(G.learned[UNITS[i].id]) startRound(i); else learnUnit(i, true); }
@@ -1279,7 +1384,7 @@ function learnUnit(ui, thenPlay){
   const u=UNITS[ui], W=u.items.filter(x=>x.kind==="w"), S=u.items.filter(x=>x.kind==="s"), ch=[];
   chunk(W,4).forEach(g=>{ g.forEach(it=>ch.push({type:"card",it})); ch.push({...matchCh(g),label:"Quick check"}); });
   chunk(S,3).forEach(g=>{ g.forEach(it=>ch.push({type:"card",it})); ch.push(makeCh("cloze",pick(g))); });
-  if(thenPlay) ch.push({type:"note", title:"You've met them all", html:`<p>${W.length} words${S.length?` and ${S.length} sentences`:""}. Now see what stuck. There's no clock the first time.</p>`, btn:"Start the round"});
+  if(thenPlay) ch.push({type:"note", title:"You've met them all", html:`<p>${W.length} words${S.length?` and ${S.length} sentences`:""}. Now see what stuck. No clock and no hearts the first time.</p>`, btn:"Start the round"});
   go({mode:"learn", relaxed:true, ch, onEnd:()=>{ G.learned[u.id]=true; save(); thenPlay?startRound(ui):home(); }});
 }
 function learnPattern(id){
@@ -1451,9 +1556,10 @@ function board(primary, fillers){
 function buildRound(ui){
   const u=UNITS[ui];
   const W=weakFirst(u.items.filter(x=>x.kind==="w")), S=weakFirst(u.items.filter(x=>x.kind==="s"));
-  const review=weakFirst(ITEMS.filter(x=>x.unit<ui && unlocked(x.unit) && x.kind==="w"));
+  const pull=it=>(isWeak(it)?4:0)+(isDue(it)?2:0)-G.vocab[it.key].b*0.4+Math.random()*1.5;
+  const old=ITEMS.filter(x=>x.unit!==ui && G.vocab[x.key]).map(x=>[pull(x),x]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]), review=old.filter(x=>x.kind==="w"), oldS=old.filter(x=>x.kind==="s");
   const b1=board(W.slice(0,5), W.slice(5)), rest=W.filter(x=>!b1.includes(x));
-  const b2=board(rest, [...review.slice(0,3), ...W]);
+  const b2=board(rest.slice(0,3), [...review.slice(0,2), ...rest, ...W]);
   const out=[];
   if(S.length){
     out.push(matchCh(b1));
@@ -1463,13 +1569,16 @@ function buildRound(ui){
     out.push(matchCh(b2));
     out.push(makeCh("cloze", S[2%S.length]));
     out.push(makeCh("build", S[3%S.length]));
-    out.push(askWord(review[0]||W[1]));
+    out.push(askWord(review[2]||W[1]));
+    if(oldS[0]) out.push(askSentence(oldS[0]));
     out.push(makeCh("cloze", S[4%S.length]));
+    if(review[3]) out.push(askWord(review[3]));
+    if(oldS[1]) out.push(askSentence(oldS[1]));
     out.push(makeCh("build", S[5%S.length]));
   } else {
     const b3=board(shuffle(W), review.slice(3));
     out.push(matchCh(b1)); out.push(makeCh("pickEn", W[0])); out.push(matchCh(b2));
-    out.push(makeCh("pickMk", W[1])); out.push(matchCh(b3)); out.push(askWord(W[2])); out.push(makeCh("pickMk", W[3]));
+    out.push(makeCh("pickMk", W[1])); out.push(matchCh(b3)); out.push(askWord(W[2])); out.push(makeCh("pickMk", W[3])); if(review[0]) out.push(askWord(review[0])); if(oldS[0]) out.push(askSentence(oldS[0]));
   }
   return out;
 }
@@ -1500,7 +1609,7 @@ function stopTimers(){ if(tmr){ clearTimeout(tmr); tmr=null; } if(R&&R.blitzTick
 const mult = c => c>=10?4:c>=6?3:c>=3?2:1;
 const newRound = o => ({i:0, hearts:3, score:0, combo:0, best:0, correct:0, answered:0, missed:[], again:[], redo:false, t0:Date.now(), ...o});
 function go(o){ stopTimers(); R=newRound(o); view="round"; renderCh(); }
-function startRound(ui){ go({mode:"unit", id:UNITS[ui].id, ui, noClock:!(G.units[UNITS[ui].id]||{}).plays || !G.clock, ch:buildRound(ui)}); }
+function startRound(ui){ const first=!stars(UNITS[ui].id); go({mode:"unit", id:UNITS[ui].id, ui, first, relaxed:first, noClock:first || !G.clock, ch:buildRound(ui)}); }
 function startReview(){ const ch=buildReview(); if(!ch.length) return home(); go({mode:"review", relaxed:true, ch, clearedBefore:G.cleared}); }
 function startDaily(){ const ch=buildDaily(); if(!ch.length) return home(); go({mode:"daily", relaxed:true, ch, patOk:{}}); }
 function startPattern(id){
@@ -1514,7 +1623,7 @@ function hud(){
   return `<div class="hud">
     <button class="quit" id="quit" aria-label="Quit">${I.x}</button>
     ${blitz?`<div class="rprog"><i id="btime" style="width:100%"></i></div>`:`<div class="rprog"><i style="width:${R.i/R.ch.length*100}%"></i></div>`}
-    ${R.redo?`<div class="relaxtag">Second look</div>`:R.relaxed?`<div class="relaxtag">${{review:"Tricky",daily:"Review",pat:"Pattern",learn:"Learn",abc:"Alphabet"}[R.mode]||"Practice"}</div>`:blitz?"":`<div class="hearts" id="hearts">${[0,1,2].map(n=>`<span class="${n<R.hearts?"":"lost"}">${I.heart(n<R.hearts)}</span>`).join("")}</div>`}
+    ${R.redo?`<div class="relaxtag">Second look</div>`:R.relaxed?`<div class="relaxtag">${{review:"Tricky",daily:"Review",pat:"Pattern",learn:"Learn",abc:"Alphabet",refresh:"Refresh",check:"Checkpoint",fix:"Practice",warm:"Quick mix",unit:"First round"}[R.mode]||"Practice"}</div>`:blitz?"":`<div class="hearts" id="hearts">${[0,1,2].map(n=>`<span class="${n<R.hearts?"":"lost"}">${I.heart(n<R.hearts)}</span>`).join("")}</div>`}
   </div>
   ${R.mode==="learn"?"":`<div class="scorebox"><div class="score num" id="score">${fmt(R.score)}<small>pts</small></div>
     <div class="combo ${R.combo>=3?"on":""}" id="combo">${I.bolt}<span id="comboTxt">x${mult(R.combo)}</span></div></div>`}
@@ -1572,7 +1681,7 @@ function next(){
   if(R.hearts<=0 && !R.redo) return endRound(false);
   R.i++;
   if(R.i<R.ch.length) return renderCh();
-  if(!R.redo && R.mode!=="learn" && R.mode!=="abc"){ const s=secondLook(); if(s.length){ R.redo=true; R.ch=s; R.i=0; R.combo=0; return renderCh(); } }
+  if(!R.redo && R.mode!=="learn" && R.mode!=="abc" && R.mode!=="check"){ const s=secondLook(); if(s.length){ R.redo=true; R.ch=s; R.i=0; R.combo=0; return renderCh(); } }
   if(R.onEnd) return R.onEnd();
   endRound(true);
 }
@@ -1780,49 +1889,67 @@ function endRound(success, quit=false){
   stopTimers();
   view="result"; window.scrollTo(0,0);
   const mode=R.mode, Lb=levelOf(G.xp), opened=new Set(STOPS.filter(openStop).map(x=>x.id)), td=dayNum();
-  const acc = R.answered ? Math.round(R.correct/R.answered*100) : 0, won=success&&!quit;
+  const acc = R.answered ? Math.round(R.correct/R.answered*100) : 0, won=success&&!quit, T_=today();
+  let checkOk=null;
   G.xp+=R.score; G.bestCombo=Math.max(G.bestCombo,R.best);
-  if(R.answered){ G.days[dayKey()]=(G.days[dayKey()]||0)+1; G.bestStreak=Math.max(G.bestStreak, streakDays()); }
+  T_.ans+=R.answered;
+  if(R.answered && (won || T_.ans>=5 || G.days[dayKey()])){ G.days[dayKey()]=(G.days[dayKey()]||0)+1; G.bestStreak=Math.max(G.bestStreak, streakDays()); }
   let st=0, newBest=false;
   if(R.id){
-    const rec=U(R.id); rec.plays++;
-    if(won){ G.rounds++; st = mode==="unit" ? Math.max(1,R.hearts) : acc>=90?3:acc>=70?2:1; if(mode==="unit"&&R.hearts===3) G.perfect++; rec.stars=Math.max(rec.stars, st); }
+    const rec=U(R.id), first=!rec.stars; rec.plays++;
+    if(won){ G.rounds++; if(mode==="unit"&&(R.first?acc===100:R.hearts===3)) G.perfect++; rec.stars=Math.max(1,rec.stars); if(first) mode==="unit"?T_.units++:T_.small++;
+      if(mode==="unit") UNITS[R.ui].items.forEach(it=>{ if(!G.vocab[it.key]) G.vocab[it.key]={c:0,w:0,t:0,b:0,d:td+1}; });   // met but not asked: ask tomorrow
+      if(mode==="talk"){ const q=G.talk[R.tid]; if(!q) G.talk[R.tid]={b:1,d:td+1}; else if(q.d<=td){ q.b=acc>=70?Math.min(GAPS.length-1,q.b+1):1; q.d=td+GAPS[q.b]; T_.talk++; } } }
     if(R.score>rec.best){ newBest=rec.best>0; rec.best=R.score; }
   }
   if(mode==="pat" && won){ const p=G.pat[R.pid]; if(!p) G.pat[R.pid]={b:1,d:td+1}; else if(p.d<=td){ p.b=acc>=80?Math.min(GAPS.length-1,p.b+1):1; p.d=td+GAPS[p.b]; } }
-  if(mode==="daily"){ Object.entries(R.patOk).forEach(([id,ok])=>{ const p=G.pat[id]; if(p){ p.b=ok?Math.min(GAPS.length-1,p.b+1):1; p.d=td+GAPS[p.b]; } }); if(won) G.reviews++; }
+  if(mode==="daily"){ Object.entries(R.patOk).forEach(([id,ok])=>{ const p=G.pat[id]; if(p){ p.b=ok?Math.min(GAPS.length-1,p.b+1):1; p.d=td+GAPS[p.b]; } }); if(won){ G.reviews++; T_.rev++; } }
+  if(mode==="refresh" && won && !T_.refr.includes(R.uid)) T_.refr.push(R.uid);
+  if(mode==="fix" && won) delete G.fix[R.ci];
+  if(mode==="check" && won){ checkOk=acc>=80; if(checkOk){ G.cp[R.ci]="pass"; delete G.fix[R.ci]; } else { T_.cpFail++; if(!G.cp[R.ci]) G.fix[R.ci]=R.missed.map(x=>x.key); } }
+  const ups=refreshStars().filter(x=>x.id!==R.id); if(R.id) st=stars(R.id);
   if(mode==="abc" && won) G.abc[R.aid]=true;
   if(mode==="blitz" && R.score>G.blitzBest){ newBest=G.blitzBest>0; G.blitzBest=R.score; }
   const La=levelOf(G.xp), got=checkBadges(); save();
-  const fresh_=STOPS.filter(x=>openStop(x)&&!opened.has(x.id)), ns=nextStop(), clearedNow=mode==="review"?G.cleared-R.clearedBefore:0;
-  const dueLeft=dueItems().length+duePats().length*2, trLeft=trickyItems().length, here=R.id?STOPBY[R.id]:null;
-  if(won && here && openCh){ openCh=new Set([ns.ci]); }
+  const fresh_=STOPS.filter(x=>openStop(x)&&!opened.has(x.id)), ns=nextStop(), D=decide(), clearedNow=mode==="review"?G.cleared-R.clearedBefore:0;
+  const dueLeft=dueCount(), trLeft=trickyItems().length, here=R.id?STOPBY[R.id]:null;
+  if(won && here && openCh){ openCh=new Set([ns?ns.ci:here.ci]); }
+  if(checkOk) openCh=new Set([Math.min(R.ci+1,CHAPTERS.length-1)]);
   const head = mode==="blitz" ? ["Vreme!","Time's up"]
     : quit ? ["Pauza","Stopped early"]
     : mode==="review" ? ["Bravo!", clearedNow?`${clearedNow} word${clearedNow===1?"":"s"} cleared from your tricky list`:"Review done"]
+    : mode==="check" ? (checkOk?["Bravo!","Checkpoint passed"]:["Ushte malku!","A bit more: you need 80% to pass"])
+    : mode==="refresh" ? ["Bravo!","Refreshed"] : mode==="fix" ? ["Bravo!","Ready for another go"]
     : mode==="daily" ? ["Bravo!", dueLeft?`${dueLeft} still due today`:"All caught up for today"]
     : !success ? ["Ajde pak!","Out of hearts. Try again"]
-    : (mode==="unit"?R.hearts===3:acc===100) ? ["Sovrsheno!","Nothing missed"] : ["Bravo!",{unit:"Round cleared",pat:"Pattern practised",talk:"Conversation done",abc:"Lesson done"}[mode]];
-  const label = here?esc(here.name):{blitz:"Blitz",review:"Tricky words",daily:"Daily review",abc:"Read Cyrillic"}[mode];
+    : (mode==="unit"&&!R.first?R.hearts===3:acc===100) ? ["Sovrsheno!","Nothing missed"] : ["Bravo!",{unit:"Round cleared",pat:"Pattern practised",talk:"Conversation done",abc:"Lesson done",warm:"Streak kept"}[mode]];
+  const label = here?esc(here.name):{blitz:"Blitz",review:"Tricky words",daily:"Daily review",abc:"Read Cyrillic",refresh:R.uid?esc(STOPBY[R.uid].name):"",check:R.ci!=null?esc(CHAPTERS[R.ci].name):"",fix:"Checkpoint practice",warm:"Quick mix"}[mode];
   const B=[]; const add=(t,f)=>B.push([t,f]);
   const redo={blitz:startBlitz,review:startReview,daily:startDaily,unit:()=>startRound(R0.ui),pat:()=>startPattern(R0.pid),talk:()=>startTalk(R0.tid),abc:()=>startAbc(R0.aid)}, R0=R;
   if(mode==="blitz") add("Play Blitz again",redo.blitz);
-  else if(mode==="abc"){ add(won?"More letters":"Try again", won?alphabetView:redo.abc); }
-  else if(mode==="review"){ if(trLeft) add(`Review again (${trLeft} left)`,redo.review); }
-  else if(mode==="daily"){ if(dueLeft) add(`Keep going (${dueLeft} due)`,redo.daily); add(stopLabel(ns),()=>startStop(ns)); }
-  else if(won){ if(ns!==here) add(`Next: ${stopLabel(ns)}`,()=>startStop(ns)); add(st<3?"Replay for 3 stars":"Play again",redo[mode]); }
-  else add("Try again",redo[mode]);
-  if(mode!=="daily" && dueLeft && mode!=="review") add(`Daily review (${dueLeft} due)`,startDaily);
-  add("Home",home);
+  else if(mode==="abc") add(won?"More letters":"Try again", won?alphabetView:redo.abc);
+  else if(mode==="check" && won && !checkOk && !G.cp[R.ci]){ add("Practise what you missed",()=>startFix(R0.ci)); if(R.ci+1<CHAPTERS.length) add("Skip it and move on",()=>skipCheck(R0.ci)); }
+  else if(mode==="fix" && won) add("Try the checkpoint again",()=>startCheck(R0.ci));
+  else if(!won && redo[mode]) add("Try again",redo[mode]);
+  else {
+    if(D.k!=="done") add(`Next: ${D.label}`,D.run);
+    if(mode==="review" && trLeft) add(`Tricky words again (${trLeft} left)`,redo.review);
+  }
+  const doneNow = D.k==="done" && won && !["blitz","abc"].includes(mode) && !(mode==="check"&&!checkOk) && mode!=="fix";
+  add(doneNow?"Finish for today":"Home",home);
+  if(doneNow && D.x) add(`One more: ${esc(D.x.name)}`,()=>startStop(D.x));
   app.innerHTML=`<div class="res">
     <div><h1>${head[0]}</h1><p class="sub">${head[1]} · ${label}</p></div>
-    ${here?`<div class="bigstars">${[1,2,3].map(n=>`<span class="s${n} ${st>=n?"pop":""}" style="animation-delay:${n*0.18}s">${I.star(st>=n)}</span>`).join("")}</div>`:""}
+    ${here?`<div class="bigstars">${[1,2,3].map(n=>`<span class="s${n} ${st>=n?"pop":""}" style="animation-delay:${n*0.18}s">${I.star(st>=n)}</span>`).join("")}</div>${won&&st<3?`<p class="sub" style="font-size:.9rem">${starHint(st)}</p>`:""}`:""}
     <div class="rcard">
       <div style="text-align:center"><div class="score num" style="font-size:2.4rem;color:var(--ink)" id="countup">0</div>
         <div style="font-weight:800;color:var(--muted)">${newBest?"New best score!":mode==="blitz"?`Best ${fmt(G.blitzBest)}`:"points"}</div></div>
       <div class="rstats"><div class="num">${acc}%<span>Accuracy</span></div><div class="num">${R.best}<span>Best combo</span></div><div class="num">${streakDays()}<span>Day streak</span></div></div>
       ${La>Lb?`<div class="lvup">Level up! You're now level ${La} · ${titleOf(La)[1]} (${titleOf(La)[2]})</div>`:""}
-      ${fresh_.length?`<div class="unlock">Unlocked: ${fresh_.map(x=>esc(x.name)).join(", ")}</div>`:""}
+      ${ups.length?`<div class="unlock gold">${ups.map(x=>`${esc(x.name)}: ${stars(x.id)} stars`).join(" · ")}</div>`:""}
+      ${checkOk&&CHAPTERS[R.ci+1]?`<div class="unlock">Chapter opened: ${esc(CHAPTERS[R.ci+1].name)}</div>`:""}
+      ${doneNow?`<div class="donec in"><b>Done for today</b><span>${D.why}</span></div>`:""}
+      ${fresh_.length&&!checkOk?`<div class="unlock">Unlocked: ${fresh_.map(x=>esc(x.name)).join(", ")}</div>`:""}
       ${got.length?`<div class="newb">${got.map(b=>`<div>${I[b.ic].replace(/#2b1608/g,"#c98b00")}${esc(b.name)}</div>`).join("")}</div>`:""}
       ${R.missed.length?`<div class="miss"><h3>${mode==="pat"?"Worth another look":"These will come back in your review"}</h3><ul>${R.missed.map(it=>`<li><div>${mk(it)}</div><div class="en">${esc(it.en)}</div></li>`).join("")}</ul></div>`:""}
     </div>
@@ -1879,7 +2006,7 @@ function settingsView(msg){
     <div class="panel"><h2>Writing</h2><p>Choose which alphabet is large. Try Cyrillic first once you've done the alphabet lessons.</p>
       <div class="seg" role="group" aria-label="Writing">${[["both","Latin first"],["cyr","Cyrillic first"],["lat","Latin only"]].map(([k,n])=>`<button data-s="${k}" aria-pressed="${G.script===k}">${n}</button>`).join("")}</div>
       <div class="segx">${T("dobro utro","добро утро")}</div></div>
-    <div class="panel"><div class="srow"><div><b>Round timer</b><p>The first time you play a unit is always untimed. Turn this off to never have a clock, except in Blitz.</p></div><button class="switch" id="clk" aria-pressed="${G.clock}" aria-label="Round timer"></button></div></div>
+    <div class="panel"><div class="srow"><div><b>Round timer</b><p>The first time you play a unit has no clock and no hearts. Turn this off to never have a clock, except in Blitz.</p></div><button class="switch" id="clk" aria-pressed="${G.clock}" aria-label="Round timer"></button></div></div>
     <div class="panel"><div class="srow"><div><b>Unlock every unit</b><p>Skip ahead on the path without earning stars first.</p></div><button class="switch" id="all" aria-pressed="${G.openAll}" aria-label="Unlock every unit"></button></div></div>
     ${standalone?"":`<div class="panel"><h2>Install on your iPhone</h2><ol><li>Open this page in Safari.</li><li>Tap the Share button, then “Add to Home Screen”.</li><li>Open Zbor Igra from its new icon. It runs full-screen and works offline.</li></ol></div>`}
     <div class="panel"><h2>Back up your progress</h2>
