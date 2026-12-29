@@ -3,7 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zbor Igra</title>
-<meta name="description" content="A Macedonian word game: match, pick and build your way through 17 units.">
+<meta name="claude:search" content="A phone-sized Macedonian learning game. Learn words with flashcards, match pairs, finish and build sentences, spell words from tiles, practise grammar patterns, reply in short conversations, read Cyrillic, and do a spaced daily review. Crimson and gold, with levels, streaks and stars, in the style of Duolingo.">
+<meta name="description" content="Learn Macedonian through short games: words, sentence patterns, conversations and Cyrillic, with a daily review.">
 <meta name="theme-color" content="#5e0b0d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -326,18 +327,83 @@ textarea{width:100%;min-height:84px;border-radius:14px;border:2px solid var(--li
 
 .tile.bad .cy,.tile.sel .cy{color:inherit;opacity:.8}
 
-.wrap{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}</style>
+.wrap{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+/* ---- today, chapters, path ---- */
+.today{display:grid;gap:12px;margin-bottom:18px}
+.tnote{margin:0;text-align:center;font-weight:700;font-size:.85rem;color:var(--on-bg-muted)}
+.today .btn svg{width:22px;height:22px}
+.chap{margin-top:14px}
+.chh{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.18);font-weight:900;font-size:1rem;text-align:left}
+.chh span{flex:1}
+.chh em{font-style:normal;font-size:.82rem;color:var(--on-bg-muted)}
+.chh svg{width:18px;height:18px;transition:transform .2s}
+.chh[aria-expanded="true"] svg{transform:rotate(180deg)}
+.chap .map{padding-block:40px 10px}
+.trail{width:100%;height:100%}
+.node.sq{border-radius:24px}
+/* ---- choices ---- */
+.opts.three{grid-template-columns:repeat(3,1fr)}
+.opts.three .opt{padding-inline:6px}
+.line.letters{gap:5px;min-height:64px}
+.wt.lt{min-width:44px;min-height:46px;text-align:center;font-size:1.15rem;padding:6px 10px}
+.fbl.tipl{background:var(--card-2)} .fbl.tipl i{background:var(--gold-deep)}
+.fb .btn{margin-top:2px}
+/* ---- cards ---- */
+.fcard .big.glyph,.qcard .big.glyph{font-size:5.4rem;line-height:1}
+.glyph .lc{font-size:.55em;color:var(--muted);margin-left:.2em}
+.say{margin:0;font-weight:800;color:var(--gold-deep);letter-spacing:.03em}
+.gen{margin:0;font-weight:700;font-size:.95rem}
+.gen i{font-style:normal;font-weight:900;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;border-radius:8px;padding:3px 8px;margin-right:4px;color:#fff}
+.g-m{background:#2a62ad}.g-f{background:#b3275f}.g-n{background:#1d7a47}.g-pl{background:#7a5a10}
+.ex{background:var(--card-2);border-radius:14px;padding:8px 12px;font-weight:700;font-size:.95rem}
+.ex > span:last-child{display:block;color:var(--muted);font-size:.85rem}
+p.fmk{margin:0;font-weight:800}
+.note-card{text-align:left;padding:18px 16px}
+.note-card h2{margin:0 0 6px;font-size:1.35rem;font-weight:900}
+.note-card p,.rule{margin:0 0 6px;font-weight:700;line-height:1.45}
+.rule{margin-top:14px}
+.note-card .wl{margin-top:10px}
+.foot{font-size:.88rem;color:var(--muted);font-weight:700;margin:10px 0 0!important}
+.glyphs{font-size:2rem;font-weight:900!important;letter-spacing:.12em;text-align:center;margin-top:12px!important}
+.qcard.sign{background:#17324d;color:#fff;border:4px solid #fff}
+.qcard.sign .big{font-size:clamp(1.5rem,7.5vw,2.3rem);letter-spacing:.04em}
+/* ---- alphabet list ---- */
+.alist{display:grid;gap:10px}
+.arow{display:flex;align-items:center;gap:12px;background:var(--card);color:var(--ink);border-radius:18px;padding:12px 14px;text-align:left;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.arow.nx{outline:3px solid var(--gold)}
+.anum{width:38px;height:38px;flex:none;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-weight:900}
+.atx{flex:1;min-width:0}.atx b{display:block;font-weight:900}.atx span{color:var(--muted);font-weight:800;font-size:.95rem}
+.ago{font-weight:900;color:var(--gold-deep)}
+/* ---- conversations ---- */
+.thread{display:grid;gap:10px;margin-bottom:18px}
+.bub{max-width:84%;border-radius:20px;padding:10px 14px;font-size:1.08rem;background:var(--card);color:var(--ink)}
+.bub.them{justify-self:start;border-bottom-left-radius:6px}
+.bub.me{justify-self:end;border-bottom-right-radius:6px;background:var(--gold)}
+.bub.me .cy,.bub.me .en2{color:#5b3d00}
+.bub.me .def{border-bottom-color:rgba(43,22,8,.35)}
+.bub.nw{animation:up .2s}
+.en2{display:block;font-weight:700;font-size:.88rem;color:var(--muted);margin-top:4px}
+.enb{display:block;font-weight:800;font-size:.8rem;color:var(--muted);text-decoration:underline;margin-top:2px;padding:6px 0 2px}
+.wl.script li{border:none;padding:4px 0}
+.wl.script li.me{justify-content:flex-end;text-align:right}
+/* ---- settings, words ---- */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{border-radius:11px;padding:10px 4px;font-weight:900;font-size:.85rem}
+.seg button[aria-pressed="true"]{background:var(--card);box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.segx{text-align:center;font-size:1.3rem}
+.st em{display:block;font-style:normal;text-transform:none;letter-spacing:0;font-weight:700;color:var(--muted);font-size:.74rem}
+</style>
 </head><body>
 <div class="wrap" id="app"></div>
 <script>const UNITS = [
   { id:"greet", name:"Greetings", words:[
     ["zdravo","здраво","hello"],["dobro utro","добро утро","good morning"],
-    ["blagodaram","благодарам","thank you"],["te molam","те молам","please"],
+    ["fala","фала","thank you"],["te molam","те молам","please"],
     ["da","да","yes"],["ne","не","no"],
-    ["izvini","извини","sorry"],["prijatno","пријатно","goodbye"]
+    ["izvini","извини","sorry"],["chao","чао","goodbye"]
   ], sentences:[
     ["Kako si?","Како си?","How are you?"],
-    ["Dobro sum, blagodaram.","Добро сум, благодарам.","I'm good, thank you."],
+    ["Dobro sum, fala.","Добро сум, фала.","I'm good, thank you."],
     ["Kako se vikash?","Како се викаш?","What's your name?"],
     ["Jas se vikam Marko.","Јас се викам Марко.","My name is Marko."],
     ["Mi e drago.","Ми е драго.","Nice to meet you."],
@@ -564,6 +630,304 @@ const GLOSS = {
   ovaa:"this (feminine)", vecherva:"tonight", nema:"there isn't, has no", problem:"problem"
 };
 
+/* ================= Script helpers: one Cyrillic letter = one Latin letter or pair ================= */
+const C2L = {"а":"a","б":"b","в":"v","г":"g","д":"d","ѓ":"gj","е":"e","ж":"zh","з":"z","ѕ":"dz","и":"i","ј":"j","к":"k","л":"l","љ":"lj","м":"m","н":"n","њ":"nj","о":"o","п":"p","р":"r","с":"s","т":"t","ќ":"kj","у":"u","ф":"f","х":"h","ц":"c","ч":"ch","џ":"dzh","ш":"sh"};
+const L2C = Object.fromEntries(Object.entries(C2L).map(([c,l])=>[l,c]));
+const toCyr = s => s.replace(/dzh|dz|gj|kj|lj|nj|zh|ch|sh|[a-z]/gi, m=>{ const c=L2C[m.toLowerCase()]; if(!c) return m; return m[0]!==m[0].toLowerCase()?c.toUpperCase():c; });
+
+/* ================= More units (added at the end so saved progress keeps its place) ================= */
+const more = (id,name,words,sentences) => UNITS.push({id,name,words:words.map(([l,e])=>[l,toCyr(l),e]),sentences:sentences.map(([l,e])=>[l,toCyr(l),e])});
+more("week","The whole week",[
+  ["vtornik","Tuesday"],["sreda","Wednesday"],["chetvrtok","Thursday"],["sabota","Saturday"],["nedela","Sunday / week"],
+  ["den","day"],["mesec","month"],["godina","year"]
+],[
+  ["Koj den e denes?","What day is it today?"],
+  ["Vo sabota odam na pazar.","On Saturday I'm going to the market."],
+  ["Se gledame vo nedela.","See you on Sunday."],
+  ["Vo sreda sum sloboden.","I'm free on Wednesday."],
+  ["Rabotam od ponedelnik do petok.","I work from Monday to Friday."],
+  ["Dojdov pred eden mesec.","I came a month ago."]
+]);
+more("eat","Eating out",[
+  ["restoran","restaurant"],["meni","menu"],["pojadok","breakfast"],["ruchek","lunch"],["vechera","dinner"],
+  ["supa","soup"],["salata","salad"],["riba","fish"],["sol","salt"],["sladoled","ice cream"]
+],[
+  ["Masa za dvajca, ve molam.","A table for two, please."],
+  ["Shto preporachuvate?","What do you recommend?"],
+  ["Bez meso, ve molam.","Without meat, please."],
+  ["Ushte edno pivo, ve molam.","One more beer, please."],
+  ["Sit sum, fala.","I'm full, thank you."],
+  ["Prijaten ruchek!","Enjoy your lunch!"]
+]);
+more("verbs2","More useful verbs",[
+  ["mozham","I can"],["moram","I must"],["gledam","I watch"],["slusham","I listen"],["kupuvam","I buy"],
+  ["baram","I'm looking for"],["chekam","I wait"],["ucham","I learn"],["pishuvam","I write"],["zhiveam","I live"]
+],[
+  ["Ucham makedonski.","I'm learning Macedonian."],
+  ["Te chekam ovde.","I'm waiting for you here."],
+  ["Moram da odam.","I have to go."],
+  ["Ne mozham da dojdam.","I can't come."],
+  ["Baram apteka.","I'm looking for a pharmacy."],
+  ["Kade zhiveesh?","Where do you live?"],
+  ["Slusham muzika.","I'm listening to music."]
+]);
+more("town","Around town",[
+  ["grad","city"],["ulica","street"],["ploshtad","square"],["most","bridge"],["banka","bank"],
+  ["reka","river"],["ezero","lake"],["planina","mountain"],["crkva","church"],["plazha","beach"]
+],[
+  ["Gradot e mnogu ubav.","The city is very beautiful."],
+  ["Hotelot e blisku do ploshtadot.","The hotel is close to the square."],
+  ["Dali e daleku?","Is it far?"],
+  ["Odime na ezero.","We're going to the lake."],
+  ["Eden bilet za Ohrid, ve molam.","One ticket to Ohrid, please."],
+  ["Planinata e visoka.","The mountain is high."]
+]);
+more("visit","At someone's home",[
+  ["gosti","guests"],["podarok","gift"],["semejstvo","family"],["sopruga","wife"],["soprug","husband"],
+  ["dete","child"],["sosed","neighbour"],["kujna","kitchen"],["poveli","here you go / come in"],["dosta","enough"]
+],[
+  ["Dobredojde vo nashata kukja.","Welcome to our house."],
+  ["Mnogu e vkusno!","It's very tasty!"],
+  ["Ushte malku, ve molam.","A little more, please."],
+  ["Fala za vecherata.","Thanks for dinner."],
+  ["Ova e za vas.","This is for you."],
+  ["Imate ubava kukja.","You have a beautiful house."],
+  ["Povtorno kje dojdam.","I'll come again."]
+]);
+
+/* ================= Meanings for word forms ================= */
+/* verbs: I-form, group, English. Each person gets its own meaning automatically. */
+const PRON = ["I","you","he/she","we","you, plural/polite","they"];
+function conj(v,g){ const st=v.slice(0,-2);
+  if(g==="a") return [st+"am",st+"ash",st+"a",st+"ame",st+"ate",st+"aat"];
+  if(g==="i") return [st+"am",st+"ish",st+"i",st+"ime",st+"ite",st+"at"];
+  if(g==="e") return [st+"am",st+"esh",st+"e",st+"eme",st+"ete",st+"at"];
+  if(g==="ij"){ const s2=v.slice(0,-3); return [st+"am",s2+"esh",s2+"e",s2+"eme",s2+"ete",st+"at"]; }   // pijam, piesh
+}
+const VERBS = [["sakam","a","want / like"],["imam","a","have"],["gledam","a","watch"],["chitam","a","read"],["zboruvam","a","speak"],["slusham","a","listen"],["chekam","a","wait (for)"],
+  ["kupuvam","a","buy"],["razbiram","a","understand"],["baram","a","look for"],["pishuvam","a","write"],
+  ["odam","i","go"],["rabotam","i","work"],["pravam","i","do / make"],["ucham","i","learn"],["platam","i","pay"],["moram","a","must"],["mislam","i","think"],["kupam","i","buy (once)"],
+  ["jadam","e","eat"],["mozham","e","can"],["dojdam","e","come"],["zhiveam","e","live"],["pijam","ij","drink"],["spijam","ij","sleep"]];
+VERBS.forEach(([v,g,en])=>conj(v,g).forEach((f,i)=>{ if(!GLOSS[f]) GLOSS[f]=`(${PRON[i]}) ${en}`; }));
+["","","","","",""].forEach((_,i)=>{ const f="n"+["emam","emash","ema","emame","emate","emaat"][i]; if(!GLOSS[f]) GLOSS[f]=`(${PRON[i]}) don't have`; });
+Object.assign(GLOSS, {
+  nema:"there isn't / (he/she) doesn't have; nema da = won't", ima:"there is / (he/she) has", sme:"(we) are", ste:"(you, plural/polite) are", se:"(they) are; also a reflexive word (“oneself”)",
+  toj:"he", taa:"she", nie:"we", vie:"you (plural/polite)", tie:"they", ve:"you (plural/polite); ve molam = please", vi:"to you, your (plural/polite)", mu:"to him, his", ni:"to us, our",
+  sloboden:"free", do:"to, until; next to", dojdov:"(I) came", pred:"ago, in front of", dvajca:"two people", preporachuvate:"(you, polite) recommend", bez:"without", ushte:"more, still", sit:"full (after eating)", prijaten:"pleasant",
+  ovde:"here", tuka:"here", gradot:"the city", ubav:"beautiful", hotelot:"the hotel", blisku:"close", ploshtadot:"the square", daleku:"far", ohrid:"Ohrid (a town on a lake)", planinata:"the mountain", visoka:"high (feminine)",
+  nashata:"our (feminine)", blagodaram:"thank you (more formal)", prijatno:"goodbye (polite); also “enjoy your meal”", vecherata:"the dinner", vas:"you (plural/polite)", ubava:"beautiful (feminine)", povtorno:"again",
+  ljubezni:"kind (plural)", gladni:"hungry (plural)", gladna:"hungry (feminine)", umorni:"tired (plural)", prijateli:"friends", nova:"new (feminine)", novo:"new (neuter)", novi:"new (plural)", mala:"small (feminine)", skap:"expensive (masculine)",
+  vinoto:"the wine", kafeto:"the coffee", mlekoto:"the milk", knigite:"the books", knigi:"books", filmot:"the film", deteto:"the child", crveno:"red (neuter)", dobar:"good (masculine)", dobra:"good (feminine)",
+  moja:"my (feminine)", moeto:"my (neuter)", moite:"my (plural)", tvojot:"your (masculine)", tvojata:"your (feminine)", tvoeto:"your (neuter)", tvoite:"your (plural)", telefon:"phone", vika:"(is) called",
+  dopagjaat:"please (plural); mi se dopagjaat = I like them", pomosh:"help", glavata:"the head", vrnat:"fall", dojdat:"(they) come", avtobus:"bus",
+  bev:"(I) was", beshe:"(you, he, she, it) was", bevme:"(we) were", bevte:"(you, plural/polite) were", bea:"(they) were", imav:"(I) had", imashe:"(you, he, she) had", imavme:"(we) had",
+  london:"London", odlichno:"excellent", ushteednash:"once more", neshto:"something, anything", povelete:"here you are / how can I help? (polite)", minuti:"minutes", peshki:"on foot", bankata:"the bank",
+  jabolka:"apples", chinat:"cost (plural)", jabolkata:"the apples", osumdeset:"eighty", kilogram:"kilo", sakate:"(you, plural/polite) want", chas:"hour", trista:"three hundred", stigneme:"(we) arrive", letot:"the flight",
+  nishto:"nothing", vlezete:"come in! (polite)", mene:"me", samo:"only, just", zemete:"take! (polite)", dojdete:"come! (polite)", pak:"again", tableta:"tablet", navecher:"in the evening", kluchot:"the key", menito:"the menu",
+  pa:"then", mesto:"place", kje:"will (future)", ovie:"these", doma:"at home, home", deset:"ten"
+});
+delete GLOSS.ushteednash;
+
+/* Nouns: how “the” attaches. Everything follows the ending except the few listed. */
+const NOUNS = new Set(("majka tatko brat sestra baba dedo sin kjerka leb voda mleko sirenje jabolko kafe meso vino kukja masa vrata kniga kuche machka prozorec stol utro vecher ponedelnik petok prodavnica pazar denar kesa smetka "+
+  "rabota kancelarija sostanok patuvanje avion hotel aerodrom bilet pasosh vreme sonce dozhd sneg leto zima veter glava raka noga oko zab stomak lekar apteka prijatel kafana muzika pesna film veselba pivo rakija pari "+
+  "vtornik sreda chetvrtok sabota nedela den mesec godina restoran meni pojadok ruchek vechera supa salata riba sol sladoled grad ulica ploshtad most banka reka ezero planina crkva plazha gosti podarok semejstvo sopruga soprug dete sosed kujna").split(" "));
+const NOUN_ODD = {tatko:["m","tatkoto"],dedo:["m","dedoto"],vecher:["f","vecherta"],sol:["f","solta"],pari:["pl","parite"],gosti:["pl","gostite"],meni:["n","menito"]};
+const GENDER = {m:"masculine",f:"feminine",n:"neuter",pl:"plural"};
+function nounInfo(w){
+  if(!NOUNS.has(w)) return null;
+  if(NOUN_ODD[w]) return NOUN_ODD[w];
+  const e=w.slice(-1); return e==="a"?["f",w+"ta"]:(e==="o"||e==="e")?["n",w+"to"]:["m",w+"ot"];
+}
+/* Stress: third syllable from the end, or the first in shorter words. Borrowed words that may differ are left unmarked. */
+const NO_STRESS = new Set(["aerodrom","meni","restoran","hotel","avion"]);
+function syllables(cyr){
+  const L=[...cyr.toLowerCase()], V="аеиоу", nuc=i=>V.includes(L[i])||(L[i]==="р"&&!V.includes(L[i-1]||"-")&&!V.includes(L[i+1]||"-")&&L[i+1]!==undefined&&L[i-1]!==undefined&&!"јљњ".includes(L[i+1]));
+  const n=L.map((_,i)=>i).filter(nuc); if(n.length<2) return [L.map(c=>C2L[c]).join("")];
+  const cuts=[]; for(let k=1;k<n.length;k++){ const gap=n[k]-n[k-1]-1; let cut=n[k]-(gap?1:0); if(gap>=2 && "рл".includes(L[n[k]-1]) && "птккбдгфвхс".includes(L[n[k]-2])) cut--; cuts.push(cut); }
+  return [0,...cuts].map((c,i)=>L.slice(c,cuts[i]).map(x=>C2L[x]).join(""));
+}
+function sayIt(lat,cyr){
+  if(/\s/.test(lat)||NO_STRESS.has(lat)) return "";
+  const s=syllables(cyr); if(s.length<2) return "";
+  const k=Math.max(0,s.length-3); return s.map((x,i)=>i===k?x.toUpperCase():x).join("-");
+}
+/* Everyday words come first in this course; these notes mention the more formal twin you'll also hear */
+const NOTES = {fala:"More formal: blagodaram. You'll hear both.", chao:"Among friends. With people you don't know: prijatno.", "te molam":"To a stranger or a group: ve molam.", izvini:"To a stranger or a group: izvinete."};
+/* Other word orders that are also correct */
+const ALT = {
+  "dobro sum fala":["fala dobro sum"], "utre sum doma":["doma sum utre"], "kje se vidime vo petok":["vo petok kje se vidime"], "shto pravish denes":["denes shto pravish"],
+  "dojdi na kafe utre":["utre dojdi na kafe","dojdi utre na kafe"], "sega sum zafaten":["zafaten sum sega"], "mnogu sum srekjen":["mnogu srekjen sum"], "imam sostanok utre":["utre imam sostanok"],
+  "denes e studeno":["studeno e denes"], "utre kje bide toplo":["kje bide toplo utre"], "mojot let e vo osum":["vo osum e mojot let"], "avtobusot doagja vo dvanaeset":["vo dvanaeset doagja avtobusot"],
+  "vecherva ima veselba":["ima veselba vecherva"], "kucheto e doma":["doma e kucheto"], "baba mi e doma":["doma e baba mi"], "knigata e na masata":["na masata e knigata"], "izvinete ne razbiram":["ne razbiram izvinete"],
+  "mi se dopagja makedonija":["makedonija mi se dopagja"], "ja sakam ovaa pesna":["ovaa pesna ja sakam"], "vo sabota odam na pazar":["odam na pazar vo sabota"], "vo sreda sum sloboden":["sloboden sum vo sreda"],
+  "se gledame vo nedela":["vo nedela se gledame"], "koj den e denes":["denes koj den e"], "te chekam ovde":["ovde te chekam"], "sekako so zadovolstvo":["so zadovolstvo sekako"], "mnogu e vkusno":["vkusno e mnogu"], "sit sum fala":["fala sit sum"]
+};
+const PROPER = new Set(["marko","skopje","makedonija","ohrid","london"]);
+
+/* ================= Patterns: the small rules that turn known words into new sentences =================
+   drill: sentence with the [missing word], English, wrong choices */
+const PATTERNS = [
+{id:"be", name:"I am, you are", rule:"The verb already tells you who, so the small words jas, ti and nie are usually dropped: “Doma sum” already means “I'm at home”.",
+ rows:[["jas sum","I am"],["ti si","you are"],["toj e","he is"],["taa e","she is"],["nie sme","we are"],["vie ste","you are (plural or polite)"],["tie se","they are"]],
+ drills:[["Taa [e] doma.","She is at home.","sum se"],["Nie [sme] gladni.","We are hungry.","ste se"],["Tie [se] vo Skopje.","They are in Skopje.","e sme"],["Vie [ste] mnogu ljubezni.","You are very kind.","si sme"],
+  ["Toj [e] moj brat.","He is my brother.","sum si"],["Gladen [sum].","I'm hungry.","si e"],["Kako [ste]?","How are you? (polite)","sum e"],["Nie [sme] prijateli.","We are friends.","sum se"],["Tie [se] umorni.","They are tired.","ste e"],["Od kade [si]?","Where are you from? (to a friend)","sum se"]]},
+{id:"have", name:"Have and don't have", rule:"“Don't have” is one word: imam becomes nemam. “Ima” and “nema” on their own mean “there is” and “there isn't”.",
+ rows:[["imam","I have"],["imash","you have"],["ima","he / she has; there is"],["imame","we have"],["imate","you have (plural or polite)"],["imaat","they have"],["nemam","I don't have"],["nema","he / she doesn't have; there isn't"]],
+ drills:[["[Imam] edna sestra.","I have one sister.","ima imash"],["[Nemam] vreme.","I don't have time.","nemash imam"],["Dali [imash] pari?","Do you have money? (to a friend)","imam imaat"],["Toj [ima] nova kola.","He has a new car.","imam imash"],
+  ["Nie [imame] dve deca.","We have two children.","imate imaat"],["[Nema] problem.","There's no problem.","ne nemaat"],["[Imate] li voda?","Do you have water? (polite)","imam imaat"],["Tie [imaat] golema kukja.","They have a big house.","imame ima"],["Taa [nema] brat.","She doesn't have a brother.","nemam nemash"],["Ovde [ima] dobro kafe.","There's good coffee here.","e imam"]]},
+{id:"the", name:"Saying “the”", rule:"“The” is glued to the end of the word. Look at the last letter: a consonant takes -ot, -a takes -ta, -o or -e takes -to. Most plurals take -te.",
+ rows:[["grad → gradot","city → the city"],["kniga → knigata","book → the book"],["kuche → kucheto","dog → the dog"],["vino → vinoto","wine → the wine"],["knigi → knigite","books → the books"]],
+ drills:[["Kade e [pazarot]?","Where is the market?","pazarta pazarto"],["[Knigata] e nova.","The book is new.","knigaot knigato"],["[Kucheto] spie.","The dog is sleeping.","kucheta kucheot"],["Otvori ja [vratata].","Open the door.","vratato vrataot"],
+  ["[Hotelot] e skap.","The hotel is expensive.","hotelta hotelto"],["[Vinoto] e dobro.","The wine is good.","vinota vinoot"],["[Sobata] e mala.","The room is small.","sobato sobaot"],["[Avtobusot] doagja.","The bus is coming.","avtobusta avtobusto"],["[Mlekoto] e studeno.","The milk is cold.","mlekota mlekoot"],["[Knigite] se novi.","The books are new.","knigata knigiot"]]},
+{id:"verba", name:"Verbs like sakam", rule:"Swap the ending to change who is doing it. This group keeps the -a-: -am, -ash, -a, -ame, -ate, -aat.",
+ rows:[["sakam","I want"],["sakash","you want"],["saka","he / she wants"],["sakame","we want"],["sakate","you want (plural or polite)"],["sakaat","they want"]], foot:"Same endings: gledam, chitam, zboruvam, slusham, chekam, razbiram, kupuvam.",
+ drills:[["Dali [sakash] kafe?","Do you want coffee? (to a friend)","sakam sakaat"],["Taa [chita] kniga.","She is reading a book.","chitam chitash"],["Nie [gledame] film.","We are watching a film.","gledate gledaat"],["Tie [zboruvaat] angliski.","They speak English.","zboruva zboruvame"],
+  ["[Zboruvate] li angliski?","Do you speak English? (polite)","zboruvam zboruvaat"],["Shto [gledash]?","What are you watching? (to a friend)","gledam gleda"],["Toj [saka] meso.","He likes meat.","sakam sakash"],["Te [chekame] ovde.","We're waiting for you here.","chekam cheka"],["Tie [slushaat] muzika.","They're listening to music.","slusha slushame"],["Taa ne [razbira].","She doesn't understand.","razbiram razbirash"]]},
+{id:"adj", name:"Matching describing words", rule:"Describing words copy the noun: nothing extra for masculine, -a for feminine, -o for neuter, -i for plural.",
+ rows:[["nov hotel","a new hotel (masculine)"],["nova kniga","a new book (feminine)"],["novo kuche","a new dog (neuter)"],["novi knigi","new books (plural)"],["golem grad","a big city (masculine)"],["golema kukja","a big house (feminine)"]], foot:"Vecher is feminine even without an -a, so it's “dobra vecher”.",
+ drills:[["Imam [nova] kola.","I have a new car.","nov novo"],["Hotelot e [golem].","The hotel is big.","golema golemo"],["Kukjata e [golema].","The house is big.","golem golemo"],["Mlekoto e [studeno].","The milk is cold.","studen studena"],["Sakam [crveno] vino.","I'd like red wine.","crven crvena"],
+  ["Ova e [ubava] pesna.","This is a beautiful song.","ubav ubavo"],["Toa e [dobar] film.","That's a good film.","dobra dobro"],["[Dobar] den!","Good day!","dobra dobro"],["[Dobra] vecher!","Good evening!","dobar dobro"],["Knigite se [novi].","The books are new.","nova novo"]]},
+{id:"verbi", name:"Verbs like odam and jadam", rule:"Two more groups. One uses -i- (odish, odi), the other -e- (jadesh, jade). In both, “they” is a short -at.",
+ rows:[["odam","I go"],["odish","you go"],["odi","he / she goes"],["odime","we go"],["odat","they go"],["jadam","I eat"],["jadesh","you eat"],["jade","he / she eats"],["jademe","we eat"],["jadat","they eat"]], foot:"Like odam: rabotam, pravam, ucham. Like jadam: mozham, dojdam. Pijam and spijam lose the j: piesh, spie.",
+ drills:[["Kade [odish]?","Where are you going? (to a friend)","odam odi"],["Taa [jade] jabolko.","She is eating an apple.","jadam jadesh"],["Nie [odime] na ezero.","We're going to the lake.","odite odat"],["Toj [raboti] vo banka.","He works in a bank.","rabotam rabotish"],["Kade [rabotite]?","Where do you work? (polite)","rabotam raboti"],
+  ["Shto [piesh]?","What are you drinking? (to a friend)","pijam pijat"],["Tie [jadat] riba.","They're eating fish.","jade jademe"],["Nie [pieme] kafe.","We're drinking coffee.","pijam piete"],["Deteto [spie].","The child is sleeping.","spijam spiesh"],["Tie [odat] doma.","They're going home.","odi odime"]]},
+{id:"neg", name:"No and questions", rule:"Put “ne” before the verb to say no. For a yes/no question, start with “dali” or put “li” after the first word.",
+ rows:[["Razbiram.","I understand."],["Ne razbiram.","I don't understand."],["Dali razbirash?","Do you understand?"],["Kade odish?","Where are you going?"],["Koga odish?","When are you going?"]], foot:"“Razbirash li?” means the same as “Dali razbirash?”",
+ drills:[["Jas [ne] razbiram.","I don't understand.","nema li"],["[Dali] e daleku?","Is it far?","koj shto"],["Sakate [li] kafe?","Would you like coffee? (polite)","ne da"],["Toj [ne] pie vino.","He doesn't drink wine.","nema dali"],["[Kade] zhiveesh?","Where do you live?","koga koj"],
+  ["[Koga] doagja avtobusot?","When does the bus come?","kade koj"],["[Koj] e toj?","Who is he?","shto kade"],["[Shto] sakash?","What do you want?","koj koga"],["[Kolku] chini biletot?","How much is the ticket?","kako koga"],["Ova [ne] e moeto kafe.","This is not my coffee.","nema li"]]},
+{id:"like", name:"I like, I need, it hurts", rule:"In Macedonian, things please you, are needed by you, or hurt you. So use the small words mi, ti, mu, ni (to me, to you, to him, to us), and me, te with “boli”.",
+ rows:[["mi se dopagja","I like it"],["ti se dopagja","you like it"],["mu se dopagja","he likes it"],["ni se dopagja","we like it"],["mi se dopagjaat","I like them"],["mi treba","I need"],["me boli","it hurts (me)"]],
+ drills:[["[Mi] se dopagja Ohrid.","I like Ohrid.","me jas"],["Dali [ti] se dopagja filmot?","Do you like the film?","te jas"],["[Ni] se dopagja hotelot.","We like the hotel.","nie ne"],["Mi se [dopagjaat] knigite.","I like the books.","dopagja dopagjash"],["[Mi] treba lekar.","I need a doctor.","me jas"],
+  ["[Ti] treba li pomosh?","Do you need help?","te si"],["[Me] boli stomakot.","My stomach hurts.","mi jas"],["[Te] boli li glavata?","Does your head hurt?","ti si"],["[Te] razbiram.","I understand you.","ti si"],["Toj [me] cheka.","He's waiting for me.","mi jas"]]},
+{id:"want", name:"Want to, can, must", rule:"Join two verbs with “da”. Both verbs change to match the person: sakam da odam, sakash da odish.",
+ rows:[["sakam da odam","I want to go"],["mozham da dojdam","I can come"],["moram da rabotam","I have to work"],["treba da platam","I need to pay"],["ne mozham da spijam","I can't sleep"]], foot:"“Treba” never changes: treba da odam, treba da odish.",
+ drills:[["Sakam [da] spijam.","I want to sleep.","na so"],["Sakam da [jadam].","I want to eat.","jadesh jade"],["Sakash da [odish]?","Do you want to go?","odam odi"],["Ne [mozham] da dojdam.","I can't come.","mozhesh mozhat"],["[Morame] da odime.","We have to go.","moram moraat"],["Treba da [rabotam].","I need to work.","rabotish raboti"],
+  ["Taa saka da [spie].","She wants to sleep.","spijam spiesh"],["Mozhete li [da] povtorite?","Can you repeat that?","na so"],["Sakame da [kupime] leb.","We want to buy bread.","kupam kupi"],["Mozhesh da [dojdesh] utre?","Can you come tomorrow?","dojdam dojde"]]},
+{id:"future", name:"Tomorrow: I will", rule:"Put “kje” before the normal verb. For “won't”, use “nema da” instead.",
+ rows:[["kje odam","I will go"],["kje dojdesh","you will come"],["kje raboti","he / she will work"],["kje bide","it will be"],["nema da odam","I won't go"],["nema da dojde","he / she won't come"]],
+ drills:[["Utre [kje] odam na pazar.","Tomorrow I'll go to the market.","da sum"],["[Nema] da dojdam.","I won't come.","nemam ne"],["Kje [bide] studeno.","It will be cold.","e beshe"],["Nie kje [odime] so avtobus.","We'll go by bus.","odam odat"],["[Kje] se vidime vo petok.","We'll see each other on Friday.","da sme"],
+  ["Shto kje [pravish] utre?","What will you do tomorrow?","pravam pravat"],["Taa kje [raboti] doma.","She'll work at home.","rabotam rabotish"],["[Nema] da vrne utre.","It won't rain tomorrow.","ne kje"],["Tie kje [dojdat] vo osum.","They'll come at eight.","dojde dojdeme"],["Kje [jademe] zaedno.","We'll eat together.","jadam jadat"]]},
+{id:"past", name:"Yesterday: I was, I had", rule:"“Was” has its own set: bev, beshe, bevme, bevte, bea. For other verbs, -v marks “I” in the past: imav, I had.",
+ rows:[["bev","I was"],["beshe","you were; he / she / it was"],["bevme","we were"],["bevte","you were (plural or polite)"],["bea","they were"],["imav","I had"],["imashe","you / he / she had"],["imavme","we had"]],
+ drills:[["Vchera [bev] doma.","Yesterday I was at home.","sum beshe"],["Filmot [beshe] dobar.","The film was good.","bev bea"],["Nie [bevme] vo Ohrid.","We were in Ohrid.","bev bea"],["Kade [beshe] vchera?","Where were you yesterday? (to a friend)","bev bevte"],["Tie [bea] umorni.","They were tired.","beshe bevme"],
+  ["[Beshe] mnogu vkusno.","It was very tasty.","bev kje"],["Kade [bevte]?","Where were you? (plural or polite)","bev bevme"],["[Imav] sostanok.","I had a meeting.","imam imashe"],["Taa [imashe] crvena kola.","She had a red car.","imav imavme"],["Vchera [beshe] studeno.","Yesterday it was cold.","e bev"]]},
+{id:"my", name:"My and your", rule:"“My” matches the thing you own and usually carries “the”: mojot, mojata, moeto, moite. For close family, add mi or ti after the word: majka mi.",
+ rows:[["mojot hotel","my hotel"],["mojata kniga","my book"],["moeto kafe","my coffee"],["moite prijateli","my friends"],["tvojata kniga","your book"],["majka mi","my mother"],["brat ti","your brother"]],
+ drills:[["Kade e [mojata] kniga?","Where is my book?","mojot moeto"],["Ova e [moeto] kafe.","This is my coffee.","mojot mojata"],["[Mojot] let e vo osum.","My flight is at eight.","mojata moeto"],["[Moite] prijateli se tuka.","My friends are here.","mojot mojata"],["Majka [mi] e doma.","My mother is at home.","me moja"],
+  ["Kako se vika brat [ti]?","What's your brother's name?","te si"],["Kade e [tvojata] kola?","Where is your car?","tvojot tvoeto"],["[Tvoeto] kuche e ubavo.","Your dog is beautiful.","tvojot tvojata"],["[Tvojot] telefon e nov.","Your phone is new.","tvojata tvoeto"],["Sestra [mi] raboti vo Skopje.","My sister works in Skopje.","me moja"]]}
+];
+
+/* ================= Conversations =================
+   them: they speak · you: pick your reply (first is right) · say: a situation, pick what to say · get: what did they mean? */
+const TALKS = [
+{id:"way", name:"Asking the way", where:"You're looking for a pharmacy.", steps:[
+  {say:"Stop someone politely and ask for a pharmacy.", o:[["Izvinete, kade ima apteka?","Excuse me, where is there a pharmacy?"],["Izvinete, koga ima apteka?","Excuse me, when is there a pharmacy?"],["Zdravo, kolku chini?","Hello, how much is it?"]]},
+  {them:["Odete pravo, pa levo.","Go straight, then left."]},
+  {get:"Which way?", o:["Straight, then left","Straight, then right","Left, then straight"]},
+  {say:"Ask if it's far.", o:[["Dali e daleku?","Is it far?"],["Dali e skapo?","Is it expensive?"],["Dali e toplo?","Is it warm?"]]},
+  {them:["Ne, pet minuti peshki.","No, five minutes on foot."]},
+  {get:"How long will it take?", o:["Five minutes on foot","Five minutes by bus","Fifteen minutes on foot"]},
+  {say:"You didn't catch that. Ask them to repeat.", o:[["Mozhete li da povtorite?","Can you repeat that?"],["Mozhe li da platam?","Can I pay?"],["Mozham da spijam?","Can I sleep?"]]},
+  {them:["Pet minuti. Do bankata.","Five minutes. Next to the bank."]},
+  {you:[["Fala mnogu!","Thank you very much!"],["Dobredojde!","Welcome!"],["Nemam pari.","I have no money."]]}]},
+{id:"meet", name:"Meeting someone new", where:"A friend of a friend says hello.", steps:[
+  {them:["Zdravo! Kako se vikash?","Hello! What's your name?"]},
+  {you:[["Jas se vikam Marko.","My name is Marko."],["Dobro sum, fala.","I'm good, thank you."],["Od London sum.","I'm from London."]]},
+  {them:["Mi e drago. Od kade si?","Nice to meet you. Where are you from?"]},
+  {you:[["Od London sum.","I'm from London."],["Utre sum doma.","Tomorrow I'm at home."],["Se vikam Marko.","My name is Marko."]]},
+  {them:["Zboruvash makedonski?","Do you speak Macedonian?"]},
+  {you:[["Malku. Sega ucham.","A little. I'm learning now."],["Vo petok.","On Friday."],["Ne pijam vino.","I don't drink wine."]]},
+  {them:["Odlichno! Ti se dopagja Skopje?","Excellent! Do you like Skopje?"]},
+  {you:[["Da, mnogu mi se dopagja.","Yes, I like it a lot."],["Da, me boli glavata.","Yes, my head hurts."],["Da, chini sto denari.","Yes, it costs a hundred denars."]]},
+  {them:["Se gledame!","See you!"]},
+  {you:[["Chao!","Goodbye!"],["Na zdravje!","Cheers!"],["Izvini!","Sorry!"]]}]},
+{id:"market", name:"At the market", where:"You want apples and some cheese.", steps:[
+  {say:"Ask how much the apples cost.", o:[["Kolku chinat jabolkata?","How much are the apples?"],["Kade se jabolkata?","Where are the apples?"],["Imate li jabolka?","Do you have apples?"]]},
+  {them:["Osumdeset denari za kilogram.","Eighty denars a kilo."]},
+  {get:"What's the price?", o:["80 denars","18 denars","800 denars"]},
+  {say:"Take one kilo.", o:[["Eden kilogram, ve molam.","One kilo, please."],["Eden chas, ve molam.","One hour, please."],["Edna kniga, ve molam.","One book, please."]]},
+  {them:["Sakate kesa?","Would you like a bag?"]},
+  {you:[["Ne, imam kesa.","No, I have a bag."],["Ne, imam brat.","No, I have a brother."],["Da, nemam vreme.","Yes, I have no time."]]},
+  {them:["Ushte neshto?","Anything else?"]},
+  {you:[["I malku sirenje, ve molam.","And a little cheese, please."],["I malku sneg, ve molam.","And a little snow, please."],["I malku levo, ve molam.","And a little left, please."]]},
+  {them:["Povelete. Prijatno!","Here you are. Goodbye!"]},
+  {you:[["Fala, prijatno!","Thank you, goodbye!"],["Toa e premnogu studeno.","That's too cold."],["Kolku godini imash?","How old are you?"]]}]},
+{id:"taxi", name:"Taking a taxi", where:"You're heading to the airport.", steps:[
+  {say:"Tell the driver where to go.", o:[["Do aerodromot, ve molam.","To the airport, please."],["Od aerodromot, ve molam.","From the airport, please."],["Do ponedelnik, ve molam.","Until Monday, please."]]},
+  {them:["Koga vi e letot?","When is your flight?"]},
+  {you:[["Vo osum.","At eight."],["Osum denari.","Eight denars."],["Osum godini.","Eight years."]]},
+  {them:["Nema problem. Kje stigneme za dvaeset minuti.","No problem. We'll arrive in twenty minutes."]},
+  {get:"When will you get there?", o:["In twenty minutes","In twelve minutes","In two hours"]},
+  {say:"Ask the price.", o:[["Kolku chini?","How much is it?"],["Kolku e chasot?","What time is it?"],["Kako si?","How are you?"]]},
+  {them:["Trista denari.","Three hundred denars."]},
+  {get:"How much?", o:["300 denars","30 denars","130 denars"]},
+  {say:"Ask if you can pay by card.", o:[["Mozhe li da platam so kartichka?","Can I pay by card?"],["Mozhe li da spijam ovde?","Can I sleep here?"],["Mozhete li da povtorite?","Can you repeat that?"]]}]},
+{id:"pharmacy", name:"At the pharmacy", where:"You have a headache.", steps:[
+  {them:["Dobar den. Povelete?","Good day. How can I help?"]},
+  {you:[["Me boli glavata.","My head hurts."],["Me boli masata.","My table hurts."],["Me cheka brat mi.","My brother is waiting for me."]]},
+  {them:["Od koga ve boli?","Since when has it hurt?"]},
+  {you:[["Od vchera.","Since yesterday."],["Od Skopje.","From Skopje."],["Od utre.","Since tomorrow."]]},
+  {them:["Zemete edna tableta sega i edna navecher.","Take one tablet now and one in the evening."]},
+  {get:"What did they tell you to take?", o:["One now, one in the evening","Two now","One in the morning, one in the evening"]},
+  {say:"Say you also need a doctor.", o:[["Mi treba i lekar.","I need a doctor too."],["Mi treba i bilet.","I need a ticket too."],["Mi treba i kesa.","I need a bag too."]]},
+  {them:["Dojdete utre vo devet.","Come tomorrow at nine."]},
+  {get:"When should you come?", o:["Tomorrow at nine","Today at nine","Tomorrow at ten"]}]},
+{id:"cafe", name:"Ordering at a café", where:"You sit down and the waiter comes over.", steps:[
+  {them:["Dobar den! Povelete?","Good day! What can I get you?"]},
+  {you:[["Edno kafe, ve molam.","One coffee, please."],["Dobro utro, baba.","Good morning, grandma."],["Imam dve sestri.","I have two sisters."]]},
+  {them:["So mleko?","With milk?"]},
+  {you:[["Da, so malku mleko.","Yes, with a little milk."],["Da, so kartichka.","Yes, by card."],["Ne, vo petok.","No, on Friday."]]},
+  {them:["Ushte neshto?","Anything else?"]},
+  {you:[["Ne, fala.","No, thank you."],["Levo, pa pravo.","Left, then straight."],["Se vikam Marko.","My name is Marko."]]},
+  {say:"You've finished. Ask to pay.", o:[["Smetkata, ve molam.","The bill, please."],["Kluchot, ve molam.","The key, please."],["Menito, ve molam.","The menu, please."]]},
+  {them:["Sto i dvaeset denari.","A hundred and twenty denars."]},
+  {get:"How much is it?", o:["120 denars","112 denars","20 denars"]},
+  {say:"Say it was very tasty.", o:[["Beshe mnogu vkusno.","It was very tasty."],["Beshe mnogu studeno.","It was very cold."],["Kje bide vkusno.","It will be tasty."]]}]},
+{id:"plans", name:"Making plans", where:"A friend messages you.", steps:[
+  {them:["Shto pravish vo sabota?","What are you doing on Saturday?"]},
+  {you:[["Nishto. Zoshto?","Nothing. Why?"],["Dobro sum. Zoshto?","I'm good. Why?"],["Vchera. Zoshto?","Yesterday. Why?"]]},
+  {them:["Sakash da odime na kafe?","Do you want to go for coffee?"]},
+  {you:[["Da, mozhe! Koga?","Yes, OK! When?"],["Da, mozhe! Koj?","Yes, OK! Who?"],["Ne, od London sum.","No, I'm from London."]]},
+  {them:["Vo pet, na ploshtadot.","At five, on the square."]},
+  {get:"Where and when?", o:["At five, on the square","On Friday, on the square","At five, at the café"]},
+  {say:"Five doesn't work. Suggest six.", o:[["Ne mozham vo pet. Mozhe vo shest?","I can't at five. Is six OK?"],["Ne mozham vo petok. Mozhe vo sabota?","I can't on Friday. Is Saturday OK?"],["Ne mozham vo shest. Mozhe vo pet?","I can't at six. Is five OK?"]]},
+  {them:["Mozhe! Se gledame.","OK! See you."]},
+  {you:[["Se gledame vo sabota!","See you on Saturday!"],["Se vikam Marko!","My name is Marko!"],["Bev doma vo sabota!","I was at home on Saturday!"]]}]},
+{id:"dinner", name:"Dinner at someone's home", where:"You arrive with a small gift.", steps:[
+  {them:["Dobredojdovte! Povelete, vlezete.","Welcome! Please, come in."]},
+  {you:[["Fala! Ova e za vas.","Thank you! This is for you."],["Fala! Ova e za mene.","Thank you! This is for me."],["Prijatno! Se gledame.","Goodbye! See you."]]},
+  {them:["Dali ste gladni?","Are you hungry?"]},
+  {you:[["Da, mnogu sum gladen.","Yes, I'm very hungry."],["Da, mnogu sum tazhen.","Yes, I'm very sad."],["Da, mnogu sum zafaten.","Yes, I'm very busy."]]},
+  {them:["Sakate rakija?","Would you like rakija?"]},
+  {you:[["Samo malku, ve molam.","Just a little, please."],["Samo levo, ve molam.","Just left, please."],["Samo vchera, ve molam.","Just yesterday, please."]]},
+  {them:["Na zdravje!","Cheers!"]},
+  {you:[["Na zdravje!","Cheers!"],["Izvinete!","Excuse me!"],["Dobro utro!","Good morning!"]]},
+  {them:["Zemete ushte!","Take some more!"]},
+  {you:[["Sit sum, fala. Mnogu e vkusno.","I'm full, thank you. It's very tasty."],["Zafaten sum, fala. Mnogu e daleku.","I'm busy, thank you. It's very far."],["Zheden sum, fala. Mnogu e studeno.","I'm thirsty, thank you. It's very cold."]]},
+  {them:["Dojdete pak!","Come again!"]},
+  {you:[["Sekako, so zadovolstvo!","Of course, with pleasure!"],["Ne mi se dopagja.","I don't like it."],["Vrne dozhd.","It's raining."]]}]}
+];
+
+/* ================= Alphabet: letter, how it sounds, an example ================= */
+const ABC = [
+ {id:"a1", name:"Letters you already know", note:"These look and sound the way you'd expect.", L:[["А","as in father","avion","plane"],["Е","as in bed","ezero","lake"],["О","as in more","oko","eye"],["К","as in kite","kafe","coffee"],["М","as in map","majka","mother"],["Т","as in tea","tatko","father"],["Ј","y as in yes","jabolko","apple"]], read:["oko","tatko","kako","majka","koj"]},
+ {id:"a2", name:"Look-alikes that trick you", note:"They look like Latin letters but sound different. These six are worth extra care.", L:[["В","v, not b","voda","water"],["Н","n, not h","noga","leg / foot"],["Р","rolled r, not p","raka","hand / arm"],["С","s, not c","sin","son"],["Х","h, not x","hotel","hotel"],["У","oo as in moon, not y","utro","morning"]], read:["sestra","vreme","utro","meso","star","veter","nov"]},
+ {id:"a3", name:"New shapes, easy sounds", note:"New drawings for sounds you already have.", L:[["Б","as in bed","brat","brother"],["Г","as in go","grad","city"],["Д","as in day","den","day"],["З","as in zoo","zima","winter"],["И","ee as in see","ime","name"],["Л","as in let","leb","bread"],["П","as in pen","pet","five"],["Ф","as in fun","film","film"]], read:["leb","voda","zima","pivo","film","glava","kniga","petok"]},
+ {id:"a4", name:"One letter, one sound", note:"English needs two letters for most of these. Macedonian uses one.", L:[["Ц","ts as in cats","crven","red"],["Ч","ch as in chair","chaj","tea"],["Ш","sh as in shop","shest","six"],["Ж","s as in measure","zholt","yellow"],["Љ","lli as in million","ljubov","love"],["Њ","ny as in canyon","patuvanje","trip"]], read:["machka","crven","shest","zholt","vecher","sirenje","sonce"]},
+ {id:"a5", name:"The Macedonian specials", note:"Ѓ and Ќ are used only in Macedonian. Ѕ is rare too.", L:[["Ѓ","soft gy, like “dy” in “did you”","megju","between"],["Ќ","soft ky, like “ty” in “got you”","kukja","house"],["Ѕ","ds as in kids","dzvezda","star"],["Џ","j as in jam","dzheb","pocket"]], read:["kukja","kjerka","srekjen","dzvezda","dzheb"]}
+];
+const SIGNS = [["vlez","Entrance"],["izlez","Exit"],["otvoreno","Open"],["zatvoreno","Closed"],["toalet","Toilet"],["apteka","Pharmacy"],["pekara","Bakery"],["pazar","Market"],["banka","Bank"],["policija","Police"],["bolnica","Hospital"],["vnimanie","Caution"],["zabraneto","Forbidden"],["avtobuska stanica","Bus station"]];
+
+/* ================= The path: units, patterns and conversations in teaching order ================= */
+const CHAPTERS = [
+ {name:"First words", stops:["greet","family","p:be","food","num","p:have"]},
+ {name:"Getting by", stops:["home","p:the","around","t:way","time","verbs","p:verba","talk","t:meet"]},
+ {name:"Out and about", stops:["describe","p:adj","shop","t:market","num2","travel","p:verbi","t:taxi"]},
+ {name:"Saying what you mean", stops:["weather","p:neg","feel","p:like","body","t:pharmacy","out","p:want","t:cafe"]},
+ {name:"Living it", stops:["week","p:future","t:plans","eat","verbs2","p:past","town","p:my","visit","t:dinner"]}
+];
+
 /* ================= Course items ================= */
 const ITEMS = [];
 UNITS.forEach((u,ui)=>{
@@ -574,16 +938,36 @@ UNITS.forEach((u,ui)=>{
   }));
 });
 const ITEM = Object.fromEntries(ITEMS.map(it=>[it.key,it]));
+/* patterns and conversations sit on the same path as units */
+const PAT = Object.fromEntries(PATTERNS.map(p=>[p.id,p])), TALK = Object.fromEntries(TALKS.map(t=>[t.id,t]));
+PATTERNS.forEach(p=>{
+  p.pairs = p.rows.filter(r=>!r[0].includes("→")).map(([l,e],i)=>{ const it={key:`p:${p.id}.r${i}`, lat:l, cyr:toCyr(l), en:e, kind:"p", pat:p.id}; ITEM[it.key]=it; return it; });
+  p.items = p.drills.map(([l,e,w],i)=>{ const full=l.replace(/[\[\]]/g,""); const it={key:`p:${p.id}.d${i}`, lat:full, cyr:toCyr(full), en:e, kind:"s", pat:p.id, gapAt:l.split(/\s+/).findIndex(x=>x.includes("[")), wrong:w.split(" ")}; ITEM[it.key]=it; return it; });
+});
+let lastUnit=0;
+const STOPS = CHAPTERS.flatMap((c,ci)=>c.stops.map(id=>{
+  const t=id.startsWith("p:")?"pat":id.startsWith("t:")?"talk":"unit";
+  if(t==="unit"){ const ui=UNITS.findIndex(u=>u.id===id); lastUnit=ui; return {id,t,ci,ui,after:ui-1,name:UNITS[ui].name}; }
+  return {id,t,ci,ui:null,after:lastUnit,name:(t==="pat"?PAT:TALK)[id.slice(2)].name};
+}));
+const STOPBY = Object.fromEntries(STOPS.map(x=>[x.id,x]));
 const WORD_BY_LAT = {};
 ITEMS.filter(x=>x.kind==="w").forEach(x=>{ WORD_BY_LAT[x.lat.toLowerCase()] = x; });
 
 /* ================= Helpers ================= */
 const app = document.getElementById("app");
 const DAY = 864e5;
+const dayNum = (t=Date.now()) => { const d=new Date(t); return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY); };   // calendar day, safe across clock changes
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const mk = it => `<span class="mk">${esc(it.lat)}</span><span class="cy">${esc(it.cyr)}</span>`;
+/* Macedonian text in both scripts; the setting decides which one is large */
+const cyrFirst = () => G.script==="cyr";
+function T(lat, cyr, tap){
+  const a=tap?defLine(lat,cyr,false):esc(lat), b=tap?defLine(lat,cyr,true):esc(cyr);
+  return cyrFirst()?`<span class="mk">${b}</span><span class="cy">${esc(lat)}</span>`:`<span class="mk">${a}</span><span class="cy">${esc(cyr)}</span>`;
+}
+const mk = it => T(it.lat, it.cyr);
 const fmt = n => Math.round(n).toLocaleString("en-CA");
 const dayKey = (t=Date.now()) => { const d=new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const toks = s => s.replace(/[.,!?]/g,"").split(/\s+/).filter(Boolean);
@@ -599,8 +983,9 @@ function meaningOf(tok){
   return null;
 }
 /* a Macedonian sentence or phrase with every word tappable for its meaning */
-function defLine(lat){
-  return lat.split(/\s+/).map(w=>{ const m=meaningOf(w); return m?`<span class="def" data-def="${esc(w.replace(/[.,!?]/g,""))}">${esc(w)}</span>`:esc(w); }).join(" ");
+function defLine(lat, cyr, showCyr){
+  const C=cyr?cyr.split(/\s+/):[];
+  return lat.split(/\s+/).map((w,i)=>{ const m=meaningOf(w), shown=showCyr&&C[i]?C[i]:w; return m?`<span class="def" data-def="${esc(w.replace(/[.,!?]/g,""))}">${esc(shown)}</span>`:esc(shown); }).join(" ");
 }
 
 /* ================= Icons ================= */
@@ -623,50 +1008,84 @@ const I = {
   starDark:`<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.2l-5.8 3.2 1.2-6.5L2.6 9.4l6.5-.8z" fill="#2b1608"/></svg>`,
   flameInk:`<svg viewBox="0 0 24 24"><path d="M12 2.5c.6 3.2 4.8 5.3 4.8 10.2A4.8 4.8 0 0 1 12 21.5a4.8 4.8 0 0 1-4.8-4.8c0-2.6 1.4-3.9 2.3-5.2.3 1.5 1.1 2.4 2 2.6C10.6 11 10.9 6.3 12 2.5z" fill="#2b1608"/></svg>`,
   bookInk:`<svg viewBox="0 0 24 24" fill="none" stroke="#2b1608" stroke-width="2.6" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" fill="#2b1608"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>`,
+  swap:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg>`,
+  chat:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h14a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></svg>`,
+  loop:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4L20 9"/><path d="M20 4v5h-5"/></svg>`,
+  chev:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
   medal:`<svg viewBox="0 0 24 24"><path d="M7 2h4l1 5-3 1zM17 2h-4l-1 5 3 1z" fill="#2b1608"/><circle cx="12" cy="15" r="6.5" fill="#2b1608"/><path d="M12 11.5l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#ffc929"/></svg>`
 };
 
 /* ================= Saved progress (this device) ================= */
 const KEY = "zbor-igra-v1";
-function fresh(){ return {v:2, xp:0, units:{}, badges:{}, days:{}, blitzBest:0, rounds:0, perfect:0, bestCombo:0, fastestMatch:0,
-  miss:{}, vocab:{}, learned:{}, bestStreak:0, cleared:0, cyr:true, openAll:false}; }
-let G = Object.assign(fresh(), store.get(KEY, {}));
+function fresh(){ return {v:4, xp:0, units:{}, badges:{}, days:{}, blitzBest:0, rounds:0, perfect:0, bestCombo:0, fastestMatch:0,
+  miss:{}, vocab:{}, learned:{}, bestStreak:0, cleared:0, script:"both", clock:true, openAll:false, abc:{}, pat:{}, reviews:0}; }
+/* older saves have no review schedule: spread what's already known over the coming week, and what isn't over the next few days */
+function migrate(d){
+  d=migrate3(d);
+  // v4 teaches fala and chao in place of blagodaram and prijatno: same slots, but new words, so they start again
+  if(d.v<4){ ["greet.w2","greet.w7"].forEach(k=>{ delete d.vocab[k]; delete d.miss[k]; if(((d.units||{}).greet||{}).plays) d.vocab[k]={c:0,w:0,t:0,b:0,d:dayNum()}; }); d.v=4; }
+  return d;
+}
+function migrate3(d){
+  if((d.v||0)>=3) return Object.assign(fresh(), d);
+  const old=d; d=Object.assign(fresh(), old, {v:3});
+  if(old.cyr===false) d.script="lat"; delete d.cyr;
+  let k=0, l=0; const td=dayNum();
+  Object.entries(d.vocab).forEach(([key,v])=>{ if(typeof v.b==="number") return;
+    const miss=(d.miss[key]||0)>0;
+    if(!miss && v.c>=3){ v.b=3; v.d=td+1+(k++%7); } else if(!miss && v.c>0){ v.b=1; v.d=td+(l++%3); } else { v.b=0; v.d=td; } });
+  return d;
+}
+const saved = store.get(KEY, null);
+if(saved && (saved.v||0)<3) store.set(KEY+"-before-v3", saved);
+let G = migrate(saved||{v:4});
 // units played before flashcards existed count as already studied
 Object.entries(G.units).forEach(([id,r])=>{ if(r && r.plays>0) G.learned[id]=true; });
 const save = () => store.set(KEY, G);
 const U = id => G.units[id] || (G.units[id] = {stars:0, best:0, plays:0});
-const unlocked = i => G.openAll || i===0 || (G.units[UNITS[i-1].id]||{}).stars>0;
-const totalStars = () => UNITS.reduce((n,u)=>n+((G.units[u.id]||{}).stars||0),0);
-const clearedUnits = () => UNITS.filter(u=>((G.units[u.id]||{}).stars||0)>0).length;
+const stars = id => (G.units[id]||{}).stars||0;
+const unlocked = i => G.openAll || i<=0 || stars(UNITS[i].id)>0 || stars(UNITS[i-1].id)>0;
+const openStop = x => x.t==="unit" ? unlocked(x.ui) : G.openAll || stars(x.id)>0 || stars(UNITS[x.after].id)>0;
+const totalStars = () => STOPS.reduce((n,x)=>n+stars(x.id),0), MAXSTARS = STOPS.length*3;
+const clearedUnits = () => UNITS.filter(u=>stars(u.id)>0).length;
+const back = (n,t=Date.now()) => { const d=new Date(t); d.setHours(12,0,0,0); d.setDate(d.getDate()-n); return d.getTime(); };
 function streakDays(){
-  let n=0, t=Date.now();
-  if(!G.days[dayKey(t)]) t-=DAY;
-  while(G.days[dayKey(t)]){ n++; t-=DAY; }
+  let k=G.days[dayKey()]?0:1, n=0;
+  while(G.days[dayKey(back(k))]){ n++; k++; }
   return n;
 }
 const playedToday = () => !!G.days[dayKey()];
-function nextUnit(){
-  for(let i=0;i<UNITS.length;i++) if(unlocked(i) && !((G.units[UNITS[i].id]||{}).stars>0)) return i;
-  for(let i=0;i<UNITS.length;i++) if(unlocked(i) && (G.units[UNITS[i].id]||{}).stars<3) return i;
-  return 0;
+function nextStop(){
+  return STOPS.find(x=>openStop(x)&&!stars(x.id)) || STOPS.find(x=>openStop(x)&&stars(x.id)<3) || STOPS[0];
 }
 
 /* ================= Vocabulary tracking ================= */
-// new: never answered · learning: seen, not solid yet · known: right 3+ times with nothing outstanding · tricky: missed and not yet re-earned
+/* Every word has a step (b) and a day it's due (d). Getting it right on or after that day moves it one step up, so the gaps grow;
+   getting it wrong sends it back to the start. Easy recognition (matching, picking the English) can't take a word past step 3:
+   after that you have to produce it yourself. */
+const GAPS = [0,1,3,7,16,35,90];
+// new: never answered · learning: seen, not solid yet · known: remembered on 3 separate days · tricky: missed and not yet re-earned
 function status(it){
-  const v=G.vocab[it.key], m=G.miss[it.key]||0;
+  const v=G.vocab[it.key];
   if(!v) return "new";
-  if(m>=1) return "tricky";
-  if(v.c>=3 && m===0) return "known";
-  return "learning";
+  if((G.miss[it.key]||0)>=1) return "tricky";
+  return v.b>=3 ? "known" : "learning";
 }
+const isDue = it => { const v=G.vocab[it.key]; return !!v && v.d<=dayNum(); };
+const dueItems = () => ITEMS.filter(isDue).sort((a,b)=>(G.vocab[a.key].d-G.vocab[b.key].d)||(G.vocab[a.key].b-G.vocab[b.key].b));
+const duePats = () => PATTERNS.filter(p=>G.pat[p.id] && G.pat[p.id].d<=dayNum());
 const knownCount = () => ITEMS.filter(it=>status(it)==="known").length;
 const trickyItems = () => ITEMS.filter(it=>(G.miss[it.key]||0)>0).sort((a,b)=>(G.miss[b.key]-G.miss[a.key])||((G.vocab[b.key]||{}).t-(G.vocab[a.key]||{}).t));
-function noteAnswer(it, ok){
-  if(!it) return;
-  const v = G.vocab[it.key] || (G.vocab[it.key]={c:0,w:0,t:0});
-  if(ok){ v.c++; if(G.miss[it.key]){ G.miss[it.key]--; if(!G.miss[it.key]){ delete G.miss[it.key]; G.cleared++; } } }
-  else { v.w++; G.miss[it.key]=(G.miss[it.key]||0)+1; }
+function noteAnswer(it, ok, hard){
+  if(!it || it.pat || (R && R.mode==="learn")) return;
+  const v = G.vocab[it.key] || (G.vocab[it.key]={c:0,w:0,t:0,b:0,d:0}), td=dayNum();
+  if(R && R.redo){ if(ok && v.b===0){ v.b=1; v.d=td+1; } v.t=Date.now(); return; }   // second try in the same round: practice, not proof
+  if(ok){
+    v.c++;
+    if(v.b===0){ v.b=1; v.d=td+GAPS[1]; }
+    else if(v.d<=td){ if(hard || v.b<3) v.b=Math.min(GAPS.length-1, v.b+1); v.d=td+GAPS[v.b]; }
+    if(G.miss[it.key]){ G.miss[it.key]--; if(!G.miss[it.key]){ delete G.miss[it.key]; G.cleared++; } }
+  } else { v.w++; v.b=0; v.d=td; G.miss[it.key]=Math.min(3,(G.miss[it.key]||0)+1); }
   v.t=Date.now();
 }
 
@@ -683,10 +1102,14 @@ const BADGES = [
   {id:"combo10", ic:"boltInk", name:"On fire",        how:"Reach a 10-answer combo"},
   {id:"fast",    ic:"clock",   name:"Lightning",      how:"Clear a match board in under 15 seconds"},
   {id:"units5",  ic:"flag",    name:"Explorer",       how:"Clear 5 units"},
-  {id:"units17", ic:"trophy",  name:"Grand tour",     how:"Clear all 17 units"},
+  {id:"units17", ic:"trophy",  name:"Grand tour",     how:"Clear 17 units"},
   {id:"stars25", ic:"starDark",name:"Star collector", how:"Earn 25 stars"},
-  {id:"stars51", ic:"starDark",name:"Every star",     how:"Earn all 51 stars"},
+  {id:"stars51", ic:"starDark",name:"Star hoard",     how:"Earn 51 stars"},
   {id:"words50", ic:"bookInk", name:"50 words",       how:"Know 50 words and phrases"},
+  {id:"pat6",    ic:"medal",   name:"Pattern spotter",how:"Learn 6 patterns"},
+  {id:"talk4",   ic:"flag",    name:"Good company",   how:"Finish 4 conversations"},
+  {id:"reader",  ic:"bookInk", name:"Reader",         how:"Finish the Cyrillic alphabet"},
+  {id:"rev10",   ic:"clock",   name:"Steady memory",  how:"Finish 10 daily reviews"},
   {id:"words150",ic:"bookInk", name:"150 words",      how:"Know 150 words and phrases"},
   {id:"fixer",   ic:"bookInk", name:"Fixer",          how:"Clear 10 words from your tricky list"},
   {id:"blitz2k", ic:"boltInk", name:"Quick thinker",  how:"Score 2,000 in Blitz"},
@@ -699,6 +1122,7 @@ const BADGES = [
 function checkBadges(){
   const L=levelOf(G.xp), st=totalStars(), cu=clearedUnits(), sd=Math.max(streakDays(), G.bestStreak), kn=knownCount();
   const tests = {
+    pat6:PATTERNS.filter(p=>stars("p:"+p.id)>0).length>=6, talk4:TALKS.filter(t=>stars("t:"+t.id)>0).length>=4, reader:ABC.every(a=>G.abc[a.id]), rev10:G.reviews>=10,
     first:G.rounds>=1, perfect:G.perfect>=1, combo10:G.bestCombo>=10, fast:G.fastestMatch>0&&G.fastestMatch<15,
     units5:cu>=5, units17:cu>=17, stars25:st>=25, stars51:st>=51, words50:kn>=50, words150:kn>=150, fixer:G.cleared>=10,
     blitz2k:G.blitzBest>=2000, days3:sd>=3, days7:sd>=7, days30:sd>=30, xp10k:G.xp>=10000, lvl10:L>=10
@@ -719,7 +1143,7 @@ function showDef(el){
   document.querySelectorAll(".defpop").forEach(p=>p.remove());
   const w=el.dataset.def, m=meaningOf(w); if(!m) return;
   const p=document.createElement("div"); p.className="defpop";
-  p.innerHTML=`<b>${esc(w)}</b> ${esc(m)}`;
+  p.innerHTML=`<b>${esc(cyrFirst()?toCyr(w):w)}</b> ${esc(m)}`;
   document.body.appendChild(p);
   const r=el.getBoundingClientRect(), pw=p.offsetWidth, ph=p.offsetHeight;
   let x=r.left+r.width/2-pw/2; x=Math.max(10, Math.min(window.innerWidth-pw-10, x));
@@ -735,7 +1159,7 @@ document.addEventListener("click", e=>{
 
 /* ================= Shell ================= */
 let view = "home";
-function applyCyr(){ document.body.classList.toggle("hide-cyr", !G.cyr); }
+function applyCyr(){ document.body.classList.toggle("hide-cyr", G.script==="lat"); }
 function topbar(){
   return `<div class="topbar">
     <div class="brand">${I.sun.replace("<svg","<svg width=\"34\" height=\"34\"")}<div>Zbor Igra<small>ЗБОР ИГРА · WORD GAME</small></div></div>
@@ -752,18 +1176,28 @@ function bindTop(){
 }
 function weekDots(){
   const dow=(new Date().getDay()+6)%7, L=["M","T","W","T","F","S","S"];
-  return L.map((l,i)=>{ const t=Date.now()+(i-dow)*DAY, on=!!G.days[dayKey(t)];
+  return L.map((l,i)=>{ const t=back(dow-i), on=!!G.days[dayKey(t)];
     return `<div class="wd ${on?"on":""} ${i===dow?"today":""} ${i>dow?"fut":""}">${I.flame(on)}<span>${l}</span></div>`; }).join("");
 }
 
 /* ================= Home ================= */
+const ACT = {unit:x=>G.learned[x.id]?"Play":"Learn", pat:()=>"Pattern:", talk:()=>"Talk:"};
+const stopLabel = x => `${ACT[x.t](x)} ${esc(x.name)}`;
+function startStop(x){ x.t==="unit"?enterUnit(x.ui):x.t==="pat"?learnPattern(x.id.slice(2)):startTalk(x.id.slice(2)); }
+let openCh=null;
 function home(){
-  view="home"; stopTimers();
+  view="home"; stopTimers(); R=null;
   const L=levelOf(G.xp), t=titleOf(L), lo=xpFor(L), hi=xpFor(L+1), pct=Math.min(100,(G.xp-lo)/(hi-lo)*100);
-  const ni=nextUnit(), nu=UNITS[ni], nuStars=(G.units[nu.id]||{}).stars||0;
-  const sd=streakDays(), tr=trickyItems();
-  const pos=["c","r","c","l"];
+  const ns=nextStop(), due=dueItems().length+duePats().length*2, sd=streakDays(), tr=trickyItems(), abc=ABC.filter(a=>G.abc[a.id]).length+(G.abc.signs?1:0);
+  const any=Object.keys(G.vocab).length>0, pos=["c","r","c","l"];
+  if(openCh===null) openCh=new Set([ns.ci]);
   app.innerHTML = topbar() + `
+    <div class="today">
+      ${due?`<button class="btn" id="playDaily">${I.loop} Daily review<small>${due>DAILY?`${DAILY} of ${due} due`:`${due} due`}</small></button>
+        <button class="btn cream" id="playNext">${stopLabel(ns)}</button>
+        <p class="tnote">Review first, then something new. That order is what makes words stick.</p>`
+      :`<button class="btn" id="playNext">${stopLabel(ns)}</button>${any?`<p class="tnote">Nothing due for review right now. Good time for something new.</p>`:""}`}
+    </div>
     <div class="player">
       <div class="prow">
         <div class="medal num">${L}</div>
@@ -776,101 +1210,177 @@ function home(){
         <p class="snote">${playedToday()?"You've played today. Streak safe.":sd?"Play today to keep your streak going.":"Play today to start a streak."}</p>
       </div>
       <div class="chips">
-        <div class="chip">${I.bookInk.replace(/#2b1608/g,"#c98b00")}<div class="num">${knownCount()}<span>words known</span></div></div>
-        <div class="chip">${I.starInk}<div class="num">${totalStars()}<span>of 51 stars</span></div></div>
-        <div class="chip">${I.trophy.replace(/#2b1608/g,"#c98b00")}<div class="num">${Object.keys(G.badges).length}<span>of ${BADGES.length} badges</span></div></div>
+        <div class="chip">${I.bookInk.replace(/#2b1608/g,"#c98b00")}<div class="num">${knownCount()}<span>known</span></div></div>
+        <div class="chip">${I.starInk}<div class="num">${totalStars()}<span>of ${MAXSTARS} stars</span></div></div>
+        <div class="chip">${I.trophy.replace(/#2b1608/g,"#c98b00")}<div class="num">${BADGES.filter(b=>G.badges[b.id]).length}<span>of ${BADGES.length} badges</span></div></div>
       </div>
     </div>
     <div class="playrow">
-      <button class="btn" id="playNext">${G.learned[nu.id]?"Play":"Learn"} ${esc(nu.name)}<small>${nuStars?`${nuStars}/3 stars`:G.learned[nu.id]?"Ready":"New words"}</small></button>
-      ${tr.length?`<div class="side tricky"><div><b>Tricky words · ${tr.length}</b><span>Relaxed review: no timer, no hearts</span></div><button class="btn cream" id="playReview">Review</button></div>`:""}
-      <div class="side"><div><b>Blitz · 60 seconds</b><span>Best <span class="num">${fmt(G.blitzBest)}</span> · every unlocked word</span></div><button class="btn cream" id="playBlitz">Go</button></div>
+      ${tr.length?`<div class="side tricky"><div><b>Tricky words · ${tr.length}</b><span>Only the ones you've missed</span></div><button class="btn cream" id="playReview">Review</button></div>`:""}
+      <div class="side"><div><b>Read Cyrillic</b><span>${abc===6?"All 31 letters done":`${abc} of 6 short lessons done`}</span></div><button class="btn cream" id="goAbc">${abc?"Open":"Start"}</button></div>
+      <div class="side"><div><b>Blitz · 60 seconds</b><span>Best <span class="num">${fmt(G.blitzBest)}</span></span></div><button class="btn cream" id="playBlitz">Go</button></div>
     </div>
-    <div class="maph"><span>Map</span><span class="num">${clearedUnits()} of ${UNITS.length} cleared</span></div>
-    <div class="map" id="map">
-      <svg class="trail" id="trail" aria-hidden="true"></svg>
-      ${UNITS.map((u,i)=>{
-        const s=(G.units[u.id]||{}).stars||0, lock=!unlocked(i), cur=i===ni;
-        const cls = lock?"locked":cur?"cur":s===3?"done3":"";
+    ${CHAPTERS.map((c,ci)=>{ const list=STOPS.filter(x=>x.ci===ci), dn=list.filter(x=>stars(x.id)).length, op=openCh.has(ci);
+      return `<section class="chap"><button class="chh" data-ch="${ci}" aria-expanded="${op}"><span>${ci+1}. ${esc(c.name)}</span><em class="num">${dn} of ${list.length}</em>${I.chev}</button>
+      ${op?`<div class="map"><svg class="trail" aria-hidden="true"></svg>${list.map((x,i)=>{
+        const s=stars(x.id), lock=!openStop(x), cur=x===ns, cls=(lock?"locked":cur?"cur":s===3?"done3":"")+(x.t==="unit"?"":" sq");
+        const face=lock?I.lock:x.t==="pat"?I.swap:x.t==="talk"?I.chat:s===3?I.star(true).replace('fill="#ffc929"','fill="#fff"').replace('stroke="#c98b00"','stroke="#fff"'):x.ui+1;
         return `<div class="stop ${pos[i%4]} ${lock?"lockd":""}">
-          ${cur?`<div class="tag-cur">${G.learned[u.id]?(s?"Next":"Play"):"Learn"}</div>`:""}
-          <button class="node ${cls}" data-u="${i}" aria-label="${esc(u.name)}${lock?", locked":`, ${s} stars`}">${lock?I.lock:s===3?I.star(true).replace('fill="#ffc929"','fill="#fff"').replace('stroke="#c98b00"','stroke="#fff"'):i+1}</button>
+          ${cur?`<div class="tag-cur">${s?"Next":x.t==="unit"?ACT.unit(x):x.t==="pat"?"Pattern":"Talk"}</div>`:""}
+          <button class="node ${cls}" data-stop="${x.id}" aria-label="${esc(x.name)}${lock?", locked":`, ${s} stars`}">${face}</button>
           <div class="stars">${[1,2,3].map(n=>I.star(s>=n)).join("")}</div>
-          <div class="sname">${esc(u.name)}</div>
-        </div>`;}).join("")}
-    </div>`;
+          <div class="sname">${esc(x.name)}</div></div>`;}).join("")}</div>`:""}</section>`; }).join("")}`;
   bindTop(); applyCyr();
-  document.getElementById("playNext").onclick = ()=>enterUnit(ni);
-  document.getElementById("playBlitz").onclick = startBlitz;
-  const rv=document.getElementById("playReview"); if(rv) rv.onclick=startReview;
-  app.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>unitSheet(+b.dataset.u));
+  const on=(id,f)=>{ const e=document.getElementById(id); if(e) e.onclick=f; };
+  on("playNext",()=>startStop(ns)); on("playDaily",startDaily); on("playBlitz",startBlitz); on("playReview",startReview); on("goAbc",()=>alphabetView());
+  app.querySelectorAll("[data-stop]").forEach(b=>b.onclick=()=>stopSheet(STOPBY[b.dataset.stop]));
+  app.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ const c=+b.dataset.ch; openCh.has(c)?openCh.delete(c):openCh.add(c); const y=window.scrollY; home(); window.scrollTo(0,y); });
   requestAnimationFrame(drawTrail);
 }
 function drawTrail(){
-  const map=document.getElementById("map"), svg=document.getElementById("trail"); if(!map||!svg) return;
-  const r=map.getBoundingClientRect();
-  const pts=[...map.querySelectorAll(".node")].map(n=>{const b=n.getBoundingClientRect(); return {x:b.left-r.left+b.width/2, y:b.top-r.top+b.height/2, rad:b.width/2};});
-  svg.setAttribute("viewBox",`0 0 ${r.width} ${r.height}`);
-  // leave each node from the side facing the next one and arrive at the top of the next, so the trail stays clear of the names
-  let d=""; pts.slice(1).forEach((p,i)=>{ const q=pts[i], dir=p.x>=q.x?1:-1, sx=q.x+dir*(q.rad+6), ey=p.y-p.rad-8;
-    d+=`M${sx},${q.y} Q${p.x},${q.y} ${p.x},${ey} `; });
-  svg.innerHTML=`<path d="${d}" fill="none" stroke="rgba(255,243,214,.28)" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>`;
+  document.querySelectorAll(".map").forEach(map=>{
+    const svg=map.querySelector(".trail"), r=map.getBoundingClientRect();
+    const pts=[...map.querySelectorAll(".node")].map(n=>{const b=n.getBoundingClientRect(); return {x:b.left-r.left+b.width/2, y:b.top-r.top+b.height/2, rad:b.width/2};});
+    svg.setAttribute("viewBox",`0 0 ${r.width} ${r.height}`);
+    // leave each node from the side facing the next one and arrive at the top of the next, so the trail stays clear of the names
+    let d=""; pts.slice(1).forEach((p,i)=>{ const q=pts[i], dir=p.x>=q.x?1:-1, sx=q.x+dir*(q.rad+6), ey=p.y-p.rad-8;
+      d+=`M${sx},${q.y} Q${p.x},${q.y} ${p.x},${ey} `; });
+    svg.innerHTML=`<path d="${d}" fill="none" stroke="rgba(255,243,214,.28)" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>`;
+  });
 }
 window.addEventListener("resize", ()=>{ if(view==="home") drawTrail(); });
 
-function unitSheet(i){
-  const u=UNITS[i], lock=!unlocked(i), rec=G.units[u.id]||{stars:0,best:0,plays:0};
+const ruleTable = p => `<ul class="wl">${p.rows.map(([l,e])=>`<li><div>${T(l,toCyr(l))}</div><div class="en">${esc(e)}</div></li>`).join("")}</ul>${p.foot?`<p class="foot">${esc(p.foot)}</p>`:""}`;
+function stopSheet(x){
+  const lock=!openStop(x), rec=G.units[x.id]||{stars:0,best:0,plays:0}, id=x.id.slice(2);
+  const lockBtn=`<button class="btn cream" disabled>Locked: earn a star in ${esc(UNITS[Math.max(0,x.after)].name)}</button>`;
+  let sub, body, acts;
+  if(x.t==="unit"){ const u=UNITS[x.ui];
+    sub=`Unit ${x.ui+1} · ${u.words.length} words${u.sentences.length?` · ${u.sentences.length} sentences`:""}`;
+    acts=`<div class="two"><button class="btn cream" id="sheetLearn">Flashcards</button><button class="btn" id="sheetPlay">${G.learned[u.id]?(rec.plays?"Play again":"Play"):"Learn & play"}</button></div>`;
+    body=`<ul class="wl">${u.items.map(it=>`<li><div>${mk(it)}</div><div class="en">${esc(it.en)}<i class="st ${status(it)}">${status(it)==="new"?"not yet":status(it)}</i></div></li>`).join("")}</ul>`;
+  } else if(x.t==="pat"){ const p=PAT[id]; sub="Pattern · how sentences are put together"; acts=`<button class="btn" id="sheetPlay">${rec.plays?"Practise again":"Learn & practise"}</button>`; body=`<p class="rule">${esc(p.rule)}</p>${ruleTable(p)}`;
+  } else { const t=TALK[id]; sub=`Conversation · ${esc(t.where)}`; acts=`<button class="btn" id="sheetPlay">${rec.plays?"Play again":"Start"}</button>`;
+    body=rec.stars?`<ul class="wl script">${t.steps.filter(s=>!s.get).map(s=>{ const l=s.them||(s.you||s.o)[0]; return `<li class="${s.them?"":"me"}"><div>${T(l[0],toCyr(l[0]),true)}<span class="en2">${esc(l[1])}</span></div></li>`; }).join("")}</ul>`:""; }
   const sc=document.createElement("div"); sc.className="scrim";
-  sc.innerHTML=`<div class="sheet" role="dialog" aria-label="${esc(u.name)}"><div class="grab"></div>
-    <h2>${esc(u.name)}</h2>
-    <p class="sub">Unit ${i+1} · ${u.words.length} words${u.sentences.length?` · ${u.sentences.length} sentences`:""}</p>
-    <div class="row"><div class="num">${rec.stars}/3<span>Stars</span></div><div class="num">${fmt(rec.best)}<span>Best score</span></div><div class="num">${u.items.filter(it=>status(it)==="known").length}/${u.items.length}<span>Known</span></div></div>
-    ${lock?`<button class="btn cream" disabled>Locked: earn a star in ${esc(UNITS[i-1].name)}</button>`
-      :`<div class="two"><button class="btn cream" id="sheetLearn">Flashcards</button><button class="btn" id="sheetPlay">${G.learned[u.id]?(rec.plays?"Play again":"Play"):"Learn & play"}</button></div>`}
-    <ul class="wl">${u.items.map(it=>`<li><div>${mk(it)}</div><div class="en">${esc(it.en)}<i class="st ${status(it)}">${status(it)}</i></div></li>`).join("")}</ul>
-  </div>`;
+  sc.innerHTML=`<div class="sheet" role="dialog" aria-label="${esc(x.name)}"><div class="grab"></div><h2>${esc(x.name)}</h2><p class="sub">${sub}</p>
+    ${rec.plays?`<div class="row"><div class="num">${rec.stars}/3<span>Stars</span></div><div class="num">${fmt(rec.best)}<span>Best score</span></div>${x.t==="unit"?`<div class="num">${UNITS[x.ui].items.filter(it=>status(it)==="known").length}/${UNITS[x.ui].items.length}<span>Known</span></div>`:""}</div>`:""}
+    ${lock?lockBtn:acts}${body}</div>`;
   document.body.appendChild(sc); applyCyr();
   sc.onclick=e=>{ if(e.target===sc) sc.remove(); };
-  const p=sc.querySelector("#sheetPlay"); if(p) p.onclick=()=>{ sc.remove(); enterUnit(i); };
-  const l=sc.querySelector("#sheetLearn"); if(l) l.onclick=()=>{ sc.remove(); flashcards(i, false); };
+  const p=sc.querySelector("#sheetPlay"); if(p) p.onclick=()=>{ sc.remove(); startStop(x); };
+  const l=sc.querySelector("#sheetLearn"); if(l) l.onclick=()=>{ sc.remove(); learnUnit(x.ui, false); };
 }
-function enterUnit(i){ if(G.learned[UNITS[i].id]) startRound(i); else flashcards(i, true); }
+function enterUnit(i){ if(G.learned[UNITS[i].id]) startRound(i); else learnUnit(i, true); }
 
-/* ================= Flashcards ================= */
-function flashcards(ui, thenPlay){
-  view="learn"; stopTimers();
-  const u=UNITS[ui], deck=u.items; let k=0, flipped=false;
-  const draw=()=>{
-    const it=deck[k], last=k===deck.length-1, sent=it.kind==="s";
-    app.innerHTML=`<div class="hud"><button class="quit" id="quit" aria-label="Close">${I.x}</button>
-        <div class="rprog"><i style="width:${(k+1)/deck.length*100}%"></i></div><div class="num fcount">${k+1}/${deck.length}</div></div>
-      <p class="qlabel">${thenPlay?"Learn these first":"Flashcards"} · ${esc(u.name)}</p>
-      <div class="fcard ${flipped?"flip":""}" id="card" role="button" tabindex="0" aria-label="Flip card">
-        <div class="face front"><span class="ftag">${sent?"Phrase":"Word"}</span><div class="big ${sent?"s":""}"><span class="mk">${esc(it.lat)}</span><span class="cy">${esc(it.cyr)}</span></div><p class="hint">Tap to see the meaning</p></div>
-        <div class="face back"><span class="ftag">Meaning</span><div class="big ${sent?"s":""}" style="color:var(--ink)">${esc(it.en)}</div>
-          <div class="fmk"><span class="mk">${sent?defLine(it.lat):esc(it.lat)}</span><span class="cy">${esc(it.cyr)}</span></div>
-          ${sent?`<p class="hint">Tap a word to see what it means</p>`:""}</div>
-      </div>
-      <div class="two"><button class="btn cream" id="prev" ${k===0?"disabled":""}>Back</button>
-        <button class="btn" id="nextc">${last?(thenPlay?"Start the round":"Done"):"Next"}</button></div>`;
-    applyCyr();
-    const card=document.getElementById("card");
-    card.onclick=e=>{ if(e.target.closest("[data-def]")) return; flipped=!flipped; card.classList.toggle("flip", flipped); };
-    card.onkeydown=e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); card.click(); } };
-    document.getElementById("quit").onclick=home;
-    document.getElementById("prev").onclick=()=>{ if(k>0){ k--; flipped=false; draw(); } };
-    document.getElementById("nextc").onclick=()=>{
-      if(!last){ k++; flipped=false; draw(); return; }
-      G.learned[u.id]=true; save();
-      thenPlay ? startRound(ui) : home();
-    };
-    let x0=null;
-    card.addEventListener("touchstart",e=>{ x0=e.touches[0].clientX; },{passive:true});
-    card.addEventListener("touchend",e=>{ if(x0===null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
-      if(Math.abs(dx)>60){ if(dx<0 && !last){ k++; flipped=false; draw(); } else if(dx>0 && k>0){ k--; flipped=false; draw(); } } });
-  };
-  draw();
+/* ================= Learning new material: a few cards, a quick check, a few more ================= */
+const chunk = (a,max) => { const n=Math.ceil(a.length/max), out=[]; let i=0; for(let k=0;k<n;k++){ const sz=Math.ceil((a.length-i)/(n-k)); out.push(a.slice(i,i+sz)); i+=sz; } return out; };
+function learnUnit(ui, thenPlay){
+  const u=UNITS[ui], W=u.items.filter(x=>x.kind==="w"), S=u.items.filter(x=>x.kind==="s"), ch=[];
+  chunk(W,4).forEach(g=>{ g.forEach(it=>ch.push({type:"card",it})); ch.push({...matchCh(g),label:"Quick check"}); });
+  chunk(S,3).forEach(g=>{ g.forEach(it=>ch.push({type:"card",it})); ch.push(makeCh("cloze",pick(g))); });
+  if(thenPlay) ch.push({type:"note", title:"You've met them all", html:`<p>${W.length} words${S.length?` and ${S.length} sentences`:""}. Now see what stuck. There's no clock the first time.</p>`, btn:"Start the round"});
+  go({mode:"learn", relaxed:true, ch, onEnd:()=>{ G.learned[u.id]=true; save(); thenPlay?startRound(ui):home(); }});
 }
+function learnPattern(id){
+  const p=PAT[id];
+  go({mode:"learn", relaxed:true, ch:[{type:"note", title:p.name, html:`<p>${esc(p.rule)}</p>${ruleTable(p)}`, btn:"Practise"}], onEnd:()=>startPattern(id)});
+}
+function rNote(c, st){
+  st.innerHTML=`<div class="qcard note-card"><h2>${esc(c.title)}</h2>${c.html}</div><button class="btn" id="nx">${esc(c.btn)}</button>`;
+  st.querySelector("#nx").onclick=next;
+}
+/* a sentence from the unit that uses the word */
+const exampleOf = it => it.kind==="w" ? UNITS[it.unit].items.find(x=>x.kind==="s" && ` ${toks(x.lat).join(" ").toLowerCase()} `.includes(` ${it.lat.toLowerCase()} `)) : null;
+function rCard(c, st){
+  const it=c.it, L=c.letter, sent=it&&it.kind==="s"; let flipped=false;
+  let front, backH, tag;
+  if(L){ tag="Letter"; front=`<div class="big glyph">${L[0]}<span class="lc">${L[0].toLowerCase()}</span></div><p class="hint">How does it sound?</p>`;
+    backH=`<div class="big glyph">${esc(C2L[L[0].toLowerCase()])}</div><p class="fmk">${esc(L[1])}</p><div class="ex"><b>${esc(toCyr(L[2]))}</b> ${esc(L[2])} · ${esc(L[3])}</div>`; }
+  else { const ni=nounInfo(it.lat), say=sent?"":sayIt(it.lat,it.cyr), ex=exampleOf(it); tag=sent?"Phrase":"Word";
+    front=`<div class="big ${sent?"s":""}">${mk(it)}</div>${say?`<p class="say">${esc(say)}</p>`:""}<p class="hint">Say it out loud, then guess the meaning</p>`;
+    backH=`<div class="big ${sent?"s":""}">${esc(it.en)}</div><div class="fmk">${T(it.lat,it.cyr,sent)}</div>
+      ${ni?`<p class="gen"><i class="g-${ni[0]}">${GENDER[ni[0]]}</i> the ${esc(it.en.split(" / ")[0])} = <b>${esc(cyrFirst()?toCyr(ni[1]):ni[1])}</b></p>`:""}
+      ${ex?`<div class="ex">${T(ex.lat,ex.cyr,true)}<span>${esc(ex.en)}</span></div>`:""}${NOTES[it.lat]?`<p class="hint">${esc(NOTES[it.lat])}</p>`:""}${sent?`<p class="hint">Tap a word to see what it means</p>`:""}`; }
+  const prev=R.i>0 && R.ch[R.i-1].type==="card";
+  st.innerHTML=`<div class="fcard" id="card" role="button" tabindex="0" aria-label="Flip card"><div class="face front"><span class="ftag">${tag}</span>${front}</div><div class="face back"><span class="ftag">Meaning</span>${backH}</div></div>
+    <div class="two"><button class="btn cream" id="prev" ${prev?"":"disabled"}>Back</button><button class="btn" id="nx">Show meaning</button></div>`;
+  const card=st.querySelector("#card"), nx=st.querySelector("#nx");
+  const flip=v=>{ flipped=v; card.classList.toggle("flip",v); nx.textContent=v?"Next":"Show meaning"; };
+  const prevCard=()=>{ if(prev){ R.i--; renderCh(); } };
+  card.onclick=e=>{ if(e.target.closest("[data-def]")) return; flip(!flipped); };
+  card.onkeydown=e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); card.click(); } };
+  nx.onclick=()=>flipped?next():flip(true);
+  st.querySelector("#prev").onclick=prevCard;
+  let x0=null;
+  card.addEventListener("touchstart",e=>{ x0=e.touches[0].clientX; },{passive:true});
+  card.addEventListener("touchend",e=>{ if(x0===null) return; const dx=e.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>60) dx<0?(flipped?next():flip(true)):prevCard(); });
+}
+
+/* ================= Alphabet ================= */
+function alphabetView(){
+  view="abc"; stopTimers(); R=null;
+  const rows=[...ABC.map((a,i)=>({id:a.id,name:a.name,sub:a.L.map(l=>l[0]).join(" "),i})),{id:"signs",name:"Street signs",sub:"Влез · Излез · Аптека",i:5}];
+  const nx=rows.find(r=>!G.abc[r.id]);
+  app.innerHTML=`<div class="ph"><button class="quit" id="back" aria-label="Back">${I.x}</button><h1>Read Cyrillic</h1></div>
+    <p class="vnote">31 letters, one sound each, always spelled the way it's said. Five short lessons, then real signs.</p>
+    <div class="alist">${rows.map(r=>`<button class="arow ${r===nx?"nx":""}" data-a="${r.id}"><span class="anum">${G.abc[r.id]?"✓":r.i+1}</span><span class="atx"><b>${esc(r.name)}</b><span>${r.sub}</span></span><span class="ago">${G.abc[r.id]?"Again":"Start"}</span></button>`).join("")}</div>`;
+  document.getElementById("back").onclick=home;
+  app.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>startAbc(b.dataset.a));
+}
+const TRAP = {"В":"b","Н":"h","Р":"p","С":"c","Х":"x","У":"y"};
+function askOpts(right, others, n=4){ const o=[right]; for(const x of others){ if(o.length>=n) break; if(!o.includes(x)) o.push(x); } return shuffle(o); }
+function startAbc(id){
+  let ch=[];
+  if(id==="signs"){
+    ch=shuffle(SIGNS).slice(0,10).map(([l,e])=>{ const opts=askOpts(e, shuffle(SIGNS.map(s=>s[1]))); return {type:"ask", label:"What does the sign say?", big:toCyr(l).toUpperCase(), sign:true, opts, right:opts.indexOf(e), why:`<b>${esc(toCyr(l))}</b> <span class="eq">reads</span> ${esc(l)} <span class="eq">means</span> <b>${esc(e)}</b>`}; });
+  } else {
+    const k=ABC.findIndex(a=>a.id===id), a=ABC[k], seen=ABC.slice(0,k+1).flatMap(x=>x.L), snd=l=>C2L[l[0].toLowerCase()];
+    const askL=l=>{ const r=snd(l), opts=askOpts(r,[...(TRAP[l[0]]?[TRAP[l[0]]]:[]),...shuffle(seen.filter(x=>x!==l).map(snd)),...shuffle(ABC.flatMap(x=>x.L).map(snd))]); return {type:"ask", label:"Which sound is this?", big:l[0], opts, right:opts.indexOf(r), why:`<b>${l[0]}</b> <span class="eq">is</span> <b>${esc(r)}</b>: ${esc(l[1])}`}; };
+    const meaning=w=>(WORD_BY_LAT[w]||{}).en || meaningOf(w) || ({dzvezda:"star",dzheb:"pocket"})[w] || "";
+    const askR=w=>{ const opts=askOpts(w, [...shuffle(a.read.filter(x=>x!==w)),...shuffle(ABC.flatMap(x=>x.read))]); return {type:"ask", label:"Read this word", big:toCyr(w), opts, right:opts.indexOf(w), why:`<b>${esc(toCyr(w))}</b> <span class="eq">reads</span> <b>${esc(w)}</b>${meaning(w)?`, ${esc(meaning(w))}`:""}`}; };
+    ch=[{type:"note", title:a.name, html:`<p>${esc(a.note)}</p><p class="glyphs">${a.L.map(l=>l[0]).join(" ")}</p>`, btn:"Show me"}];
+    chunk(a.L,4).forEach(g=>{ g.forEach(l=>ch.push({type:"card",letter:l})); shuffle(g).forEach(l=>ch.push(askL(l))); });
+    if(k) shuffle(ABC.slice(0,k).flatMap(x=>x.L)).slice(0,3).forEach(l=>ch.push(askL(l)));
+    shuffle(a.read).slice(0,5).forEach(w=>ch.push(askR(w)));
+  }
+  go({mode:"abc", relaxed:true, ch, aid:id});
+}
+function rAsk(c, st){
+  st.innerHTML=`<p class="qlabel">${esc(c.label)}</p><div class="qcard ${c.sign?"sign":""}"><div class="big ${c.big.length<3?"glyph":""}">${esc(c.big)}</div></div>
+    <div class="opts">${c.opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div>`;
+  const btns=[...st.querySelectorAll(".opt")];
+  btns.forEach((b,k)=>b.onclick=()=>{ btns.forEach(x=>x.disabled=true); btns[c.right].classList.add("right");
+    if(k===c.right){ gain(60,null); nextIn(650); return; }
+    b.classList.add("wrong"); miss(null); if(!c.rep) R.ch.push({...c,rep:true}); explain("Not quite",[line("ok",c.why)]); });
+}
+
+/* ================= Conversations ================= */
+function startTalk(id){
+  stopTimers(); R=newRound({mode:"talk", id:"t:"+id, tid:id, relaxed:true, ch:TALK[id].steps, log:[]}); view="round"; talkStep();
+}
+function talkStep(){
+  const t=TALK[R.tid], S=t.steps;
+  while(R.i<S.length && S[R.i].them){ R.log.push({who:"them",l:S[R.i].them}); R.i++; }
+  const s=S[R.i], pool=s?(s.you||s.o):[], opts=s?shuffle(pool):[];
+  app.innerHTML=`<div class="hud"><button class="quit" id="quit" aria-label="Quit">${I.x}</button><div class="rprog"><i style="width:${R.i/S.length*100}%"></i></div><div class="relaxtag">Talk</div></div>
+    <p class="qlabel">${esc(t.name)} · ${esc(t.where)}</p>
+    <div class="thread">${R.log.map((b,k)=>`<div class="bub ${b.who} ${k>=R.log.length-1?"nw":""}">${T(b.l[0],toCyr(b.l[0]),true)}${b.open?`<span class="en2">${esc(b.l[1])}</span>`:`<button class="enb" data-e="${k}">Show English</button>`}</div>`).join("")}</div>
+    ${s?`<div class="reply"><p class="qlabel">${esc(s.get||s.say||"Pick your reply")}</p><div class="opts one">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${s.get?esc(o):T(o[0],toCyr(o[0]))}</button>`).join("")}</div></div>`:""}`;
+  applyCyr();
+  document.getElementById("quit").onclick=()=>{ R.answered?endRound(false,true):home(); };
+  app.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{ const k=+b.dataset.e; R.log[k].open=true; const sp=document.createElement("span"); sp.className="en2"; sp.textContent=R.log[k].l[1]; b.replaceWith(sp); });
+  if(!s) return;
+  const btns=[...app.querySelectorAll(".opt")], r=opts.indexOf(pool[0]);
+  const onward=()=>{ if(!s.get) R.log.push({who:"me",l:pool[0],open:true}); else if(R.log.length) R.log[R.log.length-1].open=true; R.i++; R.i>=S.length?endRound(true):talkStep(); };
+  btns.forEach((b,k)=>b.onclick=()=>{ btns.forEach(x=>x.disabled=true); btns[r].classList.add("right");
+    if(k===r){ gain(120,null); const me=R; setTimeout(()=>{ if(R===me && view==="round") onward(); },800); return; }
+    b.classList.add("wrong"); miss(null);
+    const m=o=>`${inl(o[0],toCyr(o[0]))} <span class="eq">means</span> <b>${esc(o[1])}</b>`, them=R.log.length?R.log[R.log.length-1].l:null;
+    explain("Not quite", s.get?[line("ok",m(them)),line("no",`You picked <b>${esc(opts[k])}</b>`)]:[line("ok",m(pool[0])),line("no",m(opts[k]))], onward); });
+  const rp=app.querySelector(".reply"); if(rp && rp.getBoundingClientRect().bottom>window.innerHeight) window.scrollTo(0, document.body.scrollHeight); else if(!rp) window.scrollTo(0,0);
+}
+
 
 /* ================= Challenge building ================= */
 function pool(it){
@@ -887,6 +1397,8 @@ function options(it, n, field){
 const STOP = new Set(["e","i","da","li","na","vo","so","se","mi","me","ja","ti","za","od","sum"]);
 function makeCloze(it){
   const L=toks(it.lat), C=toks(it.cyr);
+  if(it.pat){ const gap=it.gapAt, ans={lat:L[gap].toLowerCase(), cyr:C[gap].toLowerCase()};
+    return {L, C, gap, ans, opts:shuffle([ans, ...it.wrong.map(w=>({lat:w,cyr:toCyr(w)}))]), end:(it.lat.match(/[.?!]$/)||[""])[0], endC:(it.cyr.match(/[.?!]$/)||[""])[0]}; }
   const proper = i => i>0 && L[i][0]!==L[i][0].toLowerCase();
   let cand=L.map((t,i)=>i).filter(i=>L[i].length>=3 && !STOP.has(L[i].toLowerCase()) && !proper(i));
   if(!cand.length) cand=L.map((t,i)=>i);
@@ -899,20 +1411,33 @@ function makeCloze(it){
 }
 function buildTiles(it){
   const L=toks(it.lat), C=toks(it.cyr), tiles=L.map((t,i)=>({lat:t,cyr:C[i]||""}));
-  const have=new Set(L.map(t=>t.toLowerCase())), extra=[];
+  // no capital on the first tile (it would give the answer away), and no te/ve swap that would also be correct
+  tiles.forEach(t=>{ if(!PROPER.has(t.lat.toLowerCase())){ t.lat=t.lat.toLowerCase(); t.cyr=t.cyr.toLowerCase(); } });
+  const have=new Set([...L.map(t=>t.toLowerCase()),"te","ve","jas"]), extra=[];
+  if(it.pat){ it.wrong.forEach(w=>{ if(!have.has(w)){ have.add(w); extra.push({lat:w,cyr:toCyr(w)}); } }); return shuffle([...tiles,...extra]).map((t,i)=>({...t,id:i})); }
   for(const x of shuffle(ITEMS.filter(x=>x.kind==="s"&&x!==it&&(x.unit===it.unit||unlocked(x.unit))))){
-    toks(x.lat).forEach((t,i)=>{ if(extra.length<2 && !have.has(t.toLowerCase())){ have.add(t.toLowerCase()); extra.push({lat:t,cyr:toks(x.cyr)[i]||""}); } });
+    toks(x.lat).forEach((t,i)=>{ if(extra.length<2 && !have.has(t.toLowerCase())){ have.add(t.toLowerCase()); const pr=PROPER.has(t.toLowerCase()), c=toks(x.cyr)[i]||""; extra.push({lat:pr?t:t.toLowerCase(),cyr:pr?c:c.toLowerCase()}); } });
     if(extra.length>=2) break;
   }
   return shuffle([...tiles,...extra]).map((t,i)=>({...t,id:i}));
 }
-const LIMIT = {pickEn:10, pickMk:10, cloze:20, build:30, match:45};
+const LIMIT = {pickEn:12, pickMk:12, cloze:22, build:35, spell:30, match:45};
+/* spelling tiles: one tile per sound, so sh, ch, kj count as one */
+const canSpell = it => it.kind==="w" && !/\s/.test(it.lat) && [...it.cyr].length>=3 && [...it.cyr].length<=9;
+function spellTiles(it){
+  const need=[...it.cyr], pool=shuffle([..."аеиоукмнпрстлвдшчжзб"].filter(c=>!need.includes(c))).slice(0, need.length<=4?3:2);
+  return shuffle([...need,...pool]).map((c,i)=>({cyr:c,lat:C2L[c],id:i}));
+}
+/* the better a word is known, the harder the question */
+function askWord(it){ const b=(G.vocab[it.key]||{}).b||0; return makeCh(b>=2?(canSpell(it)?"spell":"pickMk"):b===1?"pickMk":"pickEn", it); }
+function askSentence(it){ const b=(G.vocab[it.key]||{}).b||0; return makeCh(b>=2?"build":"cloze", it); }
 function makeCh(type, it, extra={}){
   const c={type, it, limit:LIMIT[type], ...extra};
   if(type==="pickEn") c.opts=options(it, it.kind==="s"?3:4, "en");
   if(type==="pickMk") c.opts=options(it, it.kind==="s"?3:4, "lat");
   if(type==="cloze") c.cloze=makeCloze(it);
   if(type==="build") c.tiles=buildTiles(it);
+  if(type==="spell") c.tiles=spellTiles(it);
   return c;
 }
 const matchCh = group => ({type:"match", group, limit:LIMIT.match});
@@ -925,7 +1450,7 @@ function board(primary, fillers){
 /* a round is mostly match boards, finish-the-sentence and build-the-sentence, with a couple of quick picks for variety */
 function buildRound(ui){
   const u=UNITS[ui];
-  const W=weakFirst(u.items.filter(x=>x.kind==="w")), S=shuffle(u.items.filter(x=>x.kind==="s"));
+  const W=weakFirst(u.items.filter(x=>x.kind==="w")), S=weakFirst(u.items.filter(x=>x.kind==="s"));
   const review=weakFirst(ITEMS.filter(x=>x.unit<ui && unlocked(x.unit) && x.kind==="w"));
   const b1=board(W.slice(0,5), W.slice(5)), rest=W.filter(x=>!b1.includes(x));
   const b2=board(rest, [...review.slice(0,3), ...W]);
@@ -938,13 +1463,13 @@ function buildRound(ui){
     out.push(matchCh(b2));
     out.push(makeCh("cloze", S[2%S.length]));
     out.push(makeCh("build", S[3%S.length]));
-    out.push(makeCh("pickMk", review[0]||W[1]));
+    out.push(askWord(review[0]||W[1]));
     out.push(makeCh("cloze", S[4%S.length]));
     out.push(makeCh("build", S[5%S.length]));
   } else {
     const b3=board(shuffle(W), review.slice(3));
     out.push(matchCh(b1)); out.push(makeCh("pickEn", W[0])); out.push(matchCh(b2));
-    out.push(makeCh("pickMk", W[1])); out.push(matchCh(b3)); out.push(makeCh("pickEn", W[2])); out.push(makeCh("pickMk", W[3]));
+    out.push(makeCh("pickMk", W[1])); out.push(matchCh(b3)); out.push(askWord(W[2])); out.push(makeCh("pickMk", W[3]));
   }
   return out;
 }
@@ -953,37 +1478,47 @@ function buildReview(){
   for(let i=0;i<w.length;i+=5){
     const grp=w.slice(i,i+5);
     if(grp.length>=3) out.push(matchCh(board(grp, [])));
-    grp.forEach((it,j)=>out.push(makeCh(j%2?"pickMk":"pickEn", it)));
+    grp.forEach((it,j)=>out.push(makeCh(j%2&&canSpell(it)?"spell":"pickMk", it)));
   }
   s.forEach((it,j)=>out.push(makeCh(j%2?"build":"cloze", it)));
   return out;
+}
+/* daily review: what's due today, mixed across units, plus a couple of drills from patterns that are due */
+const DAILY = 15;
+function buildDaily(){
+  const due=dueItems().slice(0,DAILY), out=[];
+  const easy=due.filter(x=>x.kind==="w" && G.vocab[x.key].b<=1 && !G.miss[x.key]), rest=due.filter(x=>!easy.includes(x));
+  while(easy.length>=4){ const g=board(easy, []); if(g.length<4) break; g.forEach(x=>easy.splice(easy.indexOf(x),1)); out.push(matchCh(g)); }
+  const asks=[...easy,...rest].map(x=>x.kind==="w"?askWord(x):askSentence(x));
+  duePats().slice(0,2).forEach(p=>shuffle(p.items).slice(0,2).forEach((it,j)=>asks.push(makeCh(j?"build":"cloze", it))));
+  return [...out, ...shuffle(asks)];
 }
 
 /* ================= Round engine ================= */
 let R=null, tmr=null;
 function stopTimers(){ if(tmr){ clearTimeout(tmr); tmr=null; } if(R&&R.blitzTick){ clearInterval(R.blitzTick); R.blitzTick=null; } document.querySelectorAll(".fb,.scrim,.defpop").forEach(e=>e.remove()); }
 const mult = c => c>=10?4:c>=6?3:c>=3?2:1;
-function startRound(ui){
-  stopTimers();
-  R={mode:"unit", ui, ch:buildRound(ui), i:0, hearts:3, score:0, combo:0, best:0, correct:0, answered:0, missed:[], t0:Date.now()};
-  view="round"; renderCh();
-}
-function startReview(){
-  stopTimers();
-  const ch=buildReview(); if(!ch.length) return home();
-  R={mode:"review", relaxed:true, ch, i:0, hearts:3, score:0, combo:0, best:0, correct:0, answered:0, missed:[], before:trickyItems().length, clearedBefore:G.cleared, t0:Date.now()};
-  view="round"; renderCh();
+const newRound = o => ({i:0, hearts:3, score:0, combo:0, best:0, correct:0, answered:0, missed:[], again:[], redo:false, t0:Date.now(), ...o});
+function go(o){ stopTimers(); R=newRound(o); view="round"; renderCh(); }
+function startRound(ui){ go({mode:"unit", id:UNITS[ui].id, ui, noClock:!(G.units[UNITS[ui].id]||{}).plays || !G.clock, ch:buildRound(ui)}); }
+function startReview(){ const ch=buildReview(); if(!ch.length) return home(); go({mode:"review", relaxed:true, ch, clearedBefore:G.cleared}); }
+function startDaily(){ const ch=buildDaily(); if(!ch.length) return home(); go({mode:"daily", relaxed:true, ch, patOk:{}}); }
+function startPattern(id){
+  const p=PAT[id], D=shuffle(p.items), ch=[];
+  if(p.pairs.length>=4) ch.push(matchCh(shuffle(p.pairs).slice(0,5)));
+  D.slice(0,4).forEach(it=>ch.push(makeCh("cloze",it))); ch.push(makeCh("build",D[4]),makeCh("cloze",D[5]),makeCh("build",D[6]),makeCh("cloze",D[7]),makeCh("build",D[8]));
+  go({mode:"pat", id:"p:"+id, pid:id, relaxed:true, ch});
 }
 function hud(){
   const blitz=R.mode==="blitz";
   return `<div class="hud">
     <button class="quit" id="quit" aria-label="Quit">${I.x}</button>
     ${blitz?`<div class="rprog"><i id="btime" style="width:100%"></i></div>`:`<div class="rprog"><i style="width:${R.i/R.ch.length*100}%"></i></div>`}
-    ${R.relaxed?`<div class="relaxtag">Review</div>`:blitz?"":`<div class="hearts" id="hearts">${[0,1,2].map(n=>`<span class="${n<R.hearts?"":"lost"}">${I.heart(n<R.hearts)}</span>`).join("")}</div>`}
+    ${R.redo?`<div class="relaxtag">Second look</div>`:R.relaxed?`<div class="relaxtag">${{review:"Tricky",daily:"Review",pat:"Pattern",learn:"Learn",abc:"Alphabet"}[R.mode]||"Practice"}</div>`:blitz?"":`<div class="hearts" id="hearts">${[0,1,2].map(n=>`<span class="${n<R.hearts?"":"lost"}">${I.heart(n<R.hearts)}</span>`).join("")}</div>`}
   </div>
-  <div class="scorebox"><div class="score num" id="score">${fmt(R.score)}<small>pts</small></div>
-    <div class="combo ${R.combo>=3?"on":""}" id="combo">${I.bolt}<span id="comboTxt">x${mult(R.combo)}</span></div></div>
-  ${blitz||R.relaxed?"":`<div class="timer"><i id="tbar"></i></div>`}`;
+  ${R.mode==="learn"?"":`<div class="scorebox"><div class="score num" id="score">${fmt(R.score)}<small>pts</small></div>
+    <div class="combo ${R.combo>=3?"on":""}" id="combo">${I.bolt}<span id="comboTxt">x${mult(R.combo)}</span></div></div>`}
+  ${blitz||R.relaxed||R.noClock||R.redo?"":`<div class="timer"><i id="tbar"></i></div>`}`;
 }
 /* question timer that can pause while a mistake is explained */
 function runTimer(ms){
@@ -995,7 +1530,7 @@ function runTimer(ms){
   if(tmr) clearTimeout(tmr);
   tmr=setTimeout(()=>{ tmr=null; R.tLeft=0; const f=R.tOut; R.tOut=null; f&&f(); }, ms);
 }
-function startTimer(sec, onOut){ if(R.relaxed||R.mode==="blitz"){ R.tTotal=0; return; } R.tTotal=sec*1000; R.tOut=onOut; runTimer(R.tTotal); }
+function startTimer(sec, onOut){ if(R.relaxed||R.noClock||R.redo||R.mode==="blitz"){ R.tTotal=0; R.tOut=null; return; } R.tTotal=sec*1000; R.tOut=onOut; runTimer(R.tTotal); }
 function pauseTimer(){
   if(!tmr) return; clearTimeout(tmr); tmr=null; clearTimeout(R.lowT);
   R.tLeft=Math.max(0,R.tEnd-Date.now());
@@ -1007,34 +1542,49 @@ const speedFrac = () => { if(!R.tTotal) return R.mode==="blitz"?1:0.5; const lef
 function setScore(){ const s=document.getElementById("score"); if(s) s.innerHTML=`${fmt(R.score)}<small>pts</small>`;
   const c=document.getElementById("combo"); if(c){ c.classList.toggle("on", R.combo>=3); document.getElementById("comboTxt").textContent="x"+mult(R.combo); c.classList.remove("pulse"); void c.offsetWidth; if(R.combo>=3) c.classList.add("pulse"); } }
 function floater(txt){ const f=document.createElement("div"); f.className="floater num"; f.textContent=txt; document.body.appendChild(f); setTimeout(()=>f.remove(),900); }
-function gain(base, it){
+function gain(base, it, hard){
+  if(R.mode==="learn") return 0;
+  if(R.redo){ noteAnswer(it, true); return 0; }
   R.combo++; R.best=Math.max(R.best,R.combo); R.correct++; R.answered++;
   const pts=Math.round(base*mult(R.combo)); R.score+=pts; floater("+"+pts); setScore();
-  noteAnswer(it, true);
+  noteAnswer(it, true, hard); notePat(it, true);
   return pts;
 }
+function notePat(it, ok){ if(R.mode==="daily" && it && it.pat) R.patOk[it.pat] = ok && R.patOk[it.pat]!==false; }
 function miss(it){
+  if(R.mode==="learn" || R.redo) return;
   R.combo=0; R.answered++;
-  if(it){ if(!R.missed.includes(it)) R.missed.push(it); noteAnswer(it, false); }
+  if(it){ if(!R.missed.includes(it)) R.missed.push(it); noteAnswer(it, false); notePat(it, false); }
   if(R.mode==="blitz"){ R.endAt-=3000; floater("−3 s"); setScore(); return; }
   if(R.relaxed){ setScore(); return; }
   R.hearts--; setScore();
   const h=document.getElementById("hearts"); if(h){ const sp=h.children[R.hearts]; if(sp){ sp.classList.add("lost","hit"); sp.innerHTML=I.heart(false); } }
 }
+/* move on after a short pause, unless the round was left or ended in the meantime */
+function nextIn(ms){ const r=R, i=R.i, n=R.answered; setTimeout(()=>{ if(R===r && view==="round" && r.i===i && r.answered===n) next(); }, ms); }
+/* what was missed comes back once at the end, without costing hearts */
+function secondLook(){
+  return R.missed.filter(x=>x.kind!=="p").slice(0,6).map(it=>makeCh(it.kind==="w"?"pickMk":"cloze", it));
+}
 function next(){
   document.querySelectorAll(".fb,.defpop").forEach(e=>e.remove());
   if(R.mode==="blitz"){ renderCh(); return; }
-  if(R.hearts<=0) return endRound(false);
-  R.i++; R.i<R.ch.length ? renderCh() : endRound(true);
+  if(R.hearts<=0 && !R.redo) return endRound(false);
+  R.i++;
+  if(R.i<R.ch.length) return renderCh();
+  if(!R.redo && R.mode!=="learn" && R.mode!=="abc"){ const s=secondLook(); if(s.length){ R.redo=true; R.ch=s; R.i=0; R.combo=0; return renderCh(); } }
+  if(R.onEnd) return R.onEnd();
+  endRound(true);
 }
 /* explain a mistake: the right answer, and what the wrong pick actually means. Waits for Continue. */
 const line = (cls, html) => `<div class="fbl ${cls}"><i>${cls==="ok"?"✓":"✗"}</i><div>${html}</div></div>`;
-const pair = (it) => `<span class="mk">${it.kind==="s"?defLine(it.lat):`<span class="def" data-def="${esc(it.lat)}">${esc(it.lat)}</span>`}</span> <span class="cy">${esc(it.cyr)}</span> <span class="eq">means</span> <b>${esc(it.en)}</b>`;
+const inl = (lat,cyr,tap=true) => { const a=tap?defLine(lat,cyr,cyrFirst()):esc(cyrFirst()?cyr:lat); return `<span class="mk">${a}</span> <span class="cy">${esc(cyrFirst()?lat:cyr)}</span>`; };
+const pair = it => `${inl(it.lat,it.cyr)} <span class="eq">means</span> <b>${esc(it.en)}</b>`;
 function explain(title, lines, onContinue){
   if(R.mode==="blitz"){ R.pausedLeft=R.endAt-Date.now(); clearInterval(R.blitzTick); R.blitzTick=null; }
   const fb=document.createElement("div"); fb.className="fb no";
-  const last = R.mode!=="blitz" && !R.relaxed && R.hearts<=0;
-  fb.innerHTML=`<div class="in"><h3>${esc(title)}</h3>${lines.join("")}<p class="tip">Tap any Macedonian word to see its meaning.</p><button class="btn danger" id="cont">${last?"See results":"Continue"}</button></div>`;
+  const last = R.mode!=="blitz" && !R.relaxed && !R.redo && R.hearts<=0;
+  fb.innerHTML=`<div class="in"><h3>${esc(title)}</h3>${lines.join("")}${R.mode==="abc"?"":`<p class="tip">Tap any Macedonian word to see its meaning.</p>`}<button class="btn danger" id="cont">${last?"See results":"Continue"}</button></div>`;
   document.body.appendChild(fb); applyCyr();
   const b=fb.querySelector("#cont"); b.focus();
   b.onclick=()=>{ fb.remove(); document.querySelectorAll(".defpop").forEach(p=>p.remove());
@@ -1045,9 +1595,9 @@ function explain(title, lines, onContinue){
 function renderCh(){
   if(R.mode==="blitz"){ R.cur = blitzCh(); }
   const c = R.mode==="blitz" ? R.cur : R.ch[R.i];
-  const fn={pickEn:rPick, pickMk:rPick, cloze:rCloze, build:rBuild, match:rMatch}[c.type];
+  const fn={pickEn:rPick, pickMk:rPick, cloze:rCloze, build:rBuild, spell:rSpell, match:rMatch, card:rCard, note:rNote, ask:rAsk}[c.type];
   app.innerHTML = hud() + `<div id="stage"></div>`;
-  document.getElementById("quit").onclick = ()=>{ if(R.answered) endRound(false, true); else home(); };
+  document.getElementById("quit").onclick = ()=>{ if(R.mode==="abc") alphabetView(); else if(R.answered && R.mode!=="learn") endRound(false, true); else home(); };
   fn(c, document.getElementById("stage"));
   applyCyr();
 }
@@ -1056,7 +1606,7 @@ function renderCh(){
 function rPick(c, st){
   const it=c.it, toEn=c.type==="pickEn", sent=it.kind==="s";
   // a single-word prompt is the question itself, so only sentence prompts get tap-to-define
-  const prompt = toEn ? `<div class="big ${sent?"s":""}"><span class="mk">${sent?defLine(it.lat):esc(it.lat)}</span><span class="cy">${esc(it.cyr)}</span></div>` : `<div class="big ${sent?"s":""}">${esc(it.en)}</div>`;
+  const prompt = toEn ? `<div class="big ${sent?"s":""}">${T(it.lat,it.cyr,sent)}</div>` : `<div class="big ${sent?"s":""}">${esc(it.en)}</div>`;
   st.innerHTML=`<p class="qlabel">${toEn?"What does this mean?":"Pick the Macedonian"}</p>
     <div class="qcard">${prompt}</div>
     <div class="opts ${sent?"one":""}">${c.opts.map((o,k)=>`<button class="opt" data-k="${k}">${toEn?esc(o.en):mk(o)}</button>`).join("")}</div>`;
@@ -1065,11 +1615,11 @@ function rPick(c, st){
     const frac=speedFrac(); freezeTimer(); btns.forEach(b=>b.disabled=true);
     const right=c.opts.indexOf(it), ok=k===right;
     btns[right].classList.add("right"); btns.forEach((b,i)=>{ if(i!==right&&i!==k) b.classList.add("dim"); });
-    if(ok){ gain(100+50*frac, it); setTimeout(next, R.mode==="blitz"?350:650); return; }
+    if(ok){ gain(100+50*frac, it, !toEn && R.mode!=="blitz"); nextIn(R.mode==="blitz"?350:650); return; }
     if(k>=0) btns[k].classList.add("wrong");
     miss(it);
     const lines=[line("ok", pair(it))];
-    if(k>=0){ const o=c.opts[k]; lines.push(line("no", toEn?`You picked <b>${esc(o.en)}</b>. In Macedonian that's ${`<span class="mk"><span class="def" data-def="${esc(o.lat)}">${esc(o.lat)}</span></span>`} <span class="cy">${esc(o.cyr)}</span>`:`You picked ${pair(o)}`)); }
+    if(k>=0){ const o=c.opts[k]; lines.push(line("no", toEn?`You picked <b>${esc(o.en)}</b>. In Macedonian that's ${inl(o.lat,o.cyr)}`:`You picked ${pair(o)}`)); }
     explain(k<0?"Time's up":"Not quite", lines);
   };
   btns.forEach((b,k)=>b.onclick=()=>done(k));
@@ -1078,25 +1628,60 @@ function rPick(c, st){
 /* finish the sentence */
 function rCloze(c, st){
   const it=c.it, z=c.cloze;
-  const lineHTML=(T,end,fill,tappable)=>T.map((t,i)=>i===z.gap?`<span class="gap ${fill?"ok":""}">${fill?esc(fill):"&nbsp;"}</span>`:(tappable&&meaningOf(t)?`<span class="def" data-def="${esc(t)}">${esc(t)}</span>`:esc(t))).join(" ")+esc(end);
+  const cf=cyrFirst(), A=cf?z.C:z.L, B=cf?z.L:z.C, endA=cf?z.endC:z.end;
+  const gapLine=(W,fill,tap)=>W.map((t,i)=>i===z.gap?`<span class="gap ${fill?"ok":""}">${fill?esc(t):"&nbsp;"}</span>`:(tap&&meaningOf(z.L[i])?`<span class="def" data-def="${esc(z.L[i])}">${esc(t)}</span>`:esc(t))).join(" ")+esc(endA);
   st.innerHTML=`<p class="qlabel">Finish the sentence</p>
-    <div class="qcard"><div class="big s"><span class="mk" id="zl">${lineHTML(z.L,z.end,null,true)}</span><span class="cy">${lineHTML(z.C,z.endC)}</span></div><div class="en">${esc(it.en)}</div></div>
-    <div class="opts">${z.opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="mk">${esc(o.lat)}</span><span class="cy">${esc(o.cyr)}</span></button>`).join("")}</div>`;
+    <div class="qcard"><div class="big s"><span class="mk" id="zl">${gapLine(A,false,true)}</span><span class="cy" id="zc">${gapLine(B,false)}</span></div><div class="en">${esc(it.en)}</div></div>
+    <div class="opts ${z.opts.length===3?"three":""}">${z.opts.map((o,k)=>`<button class="opt" data-k="${k}">${T(o.lat,o.cyr)}</button>`).join("")}</div>`;
   const btns=[...st.querySelectorAll(".opt")];
   const done=k=>{
     const frac=speedFrac(); freezeTimer(); btns.forEach(b=>b.disabled=true);
     const right=z.opts.indexOf(z.ans), ok=k===right;
-    btns[right].classList.add("right"); document.getElementById("zl").innerHTML=lineHTML(z.L,z.end,z.L[z.gap],true);
-    if(ok){ gain(120+60*frac, it); setTimeout(next, 1000); return; }
+    btns[right].classList.add("right"); document.getElementById("zl").innerHTML=gapLine(A,true,true); document.getElementById("zc").innerHTML=gapLine(B,true);
+    if(ok){ gain(120+60*frac, it, true); nextIn(1000); return; }
     if(k>=0) btns[k].classList.add("wrong");
     miss(it);
-    const a=z.ans, am=meaningOf(a.lat), lines=[line("ok", `The missing word is <span class="mk">${esc(a.lat)}</span> <span class="cy">${esc(a.cyr)}</span>${am?` <span class="eq">means</span> <b>${esc(am)}</b>`:""}`)];
-    if(k>=0){ const o=z.opts[k], om=meaningOf(o.lat); lines.push(line("no", `You picked <span class="mk">${esc(o.lat)}</span> <span class="cy">${esc(o.cyr)}</span>${om?` <span class="eq">means</span> <b>${esc(om)}</b>`:""}`)); }
+    const vw=WORD_BY_LAT[z.ans.lat]; if(vw && !it.pat && !R.redo) noteAnswer(vw, false);   // the word itself needs practice too
+    const a=z.ans, am=meaningOf(a.lat), lines=[line("ok", `The missing word is ${inl(a.lat,a.cyr,false)}${am?` <span class="eq">means</span> <b>${esc(am)}</b>`:""}`)];
+    if(k>=0){ const o=z.opts[k], om=meaningOf(o.lat); lines.push(line("no", `You picked ${inl(o.lat,o.cyr,false)}${om?` <span class="eq">means</span> <b>${esc(om)}</b>`:""}`)); }
     lines.push(line("ok", pair(it)));
+    if(it.pat) lines.push(ruleLine(it.pat));
     explain(k<0?"Time's up":"Not quite", lines);
   };
   btns.forEach((b,k)=>b.onclick=()=>done(k));
   startTimer(c.limit, ()=>done(-1));
+}
+const ruleLine = id => `<div class="fbl tipl"><i>i</i><div>${esc(PAT[id].rule)}</div></div>`;
+/* word order is flexible in Macedonian: accept the other natural orders too */
+function orderOk(it, built){
+  const b=built.map(t=>t.toLowerCase()).join(" "), a=toks(it.lat).map(t=>t.toLowerCase()).join(" ");
+  if(b===a || (ALT[a]||[]).includes(b)) return true;
+  const m=a.match(/^(.+) ((?:te|ve) molam)$/); return !!m && b===`${m[2]} ${m[1]}`;
+}
+/* spell the word from sound tiles */
+function rSpell(c, st){
+  const it=c.it, chosen=[];
+  st.innerHTML=`<p class="qlabel">Spell it in Macedonian</p>
+    <div class="qcard"><div class="big">${esc(it.en)}</div></div>
+    <div class="line letters" id="line"></div>
+    <div class="bank" id="bank">${c.tiles.map(t=>`<button class="wt lt" data-id="${t.id}">${T(t.lat,t.cyr)}</button>`).join("")}</div>
+    <button class="btn" id="check" disabled>Check</button>`;
+  const lineEl=st.querySelector("#line"), check=st.querySelector("#check");
+  const draw=()=>{ lineEl.innerHTML=chosen.map(id=>`<button class="wt lt" data-back="${id}">${T(c.tiles[id].lat,c.tiles[id].cyr)}</button>`).join("");
+    lineEl.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.back; chosen.splice(chosen.indexOf(id),1); st.querySelector(`#bank [data-id="${id}"]`).classList.remove("used"); draw(); });
+    check.disabled=!chosen.length; };
+  st.querySelectorAll("#bank .wt").forEach(b=>b.onclick=()=>{ if(b.classList.contains("used")) return; chosen.push(+b.dataset.id); b.classList.add("used"); draw(); });
+  const done=timeout=>{
+    const frac=speedFrac(); freezeTimer(); st.querySelectorAll(".wt").forEach(b=>b.disabled=true); check.disabled=true;
+    const made=chosen.map(id=>c.tiles[id].cyr).join("");
+    if(!timeout && made===it.cyr){ gain(150+75*frac, it, true); lineEl.querySelectorAll(".wt").forEach(w=>w.classList.add("good")); nextIn(900); return; }
+    miss(it);
+    const lines=[line("ok", pair(it)+(sayIt(it.lat,it.cyr)?` <span class="eq">· say ${esc(sayIt(it.lat,it.cyr))}</span>`:""))];
+    if(made){ const wl=chosen.map(id=>c.tiles[id].lat).join(""); lines.push(line("no", `You wrote ${inl(wl,made,false)}`)); }
+    explain(timeout?"Time's up":"Not quite", lines);
+  };
+  check.onclick=()=>done(false);
+  startTimer(c.limit, ()=>done(true));
 }
 /* tap to write the sentence */
 function rBuild(c, st){
@@ -1104,21 +1689,22 @@ function rBuild(c, st){
   st.innerHTML=`<p class="qlabel">Tap to write it in Macedonian</p>
     <div class="qcard"><div class="big s">${esc(it.en)}</div></div>
     <div class="line" id="line"></div>
-    <div class="bank" id="bank">${c.tiles.map(t=>`<button class="wt" data-id="${t.id}"><span class="mk">${esc(t.lat)}</span><span class="cy">${esc(t.cyr)}</span></button>`).join("")}</div>
+    <div class="bank" id="bank">${c.tiles.map(t=>`<button class="wt" data-id="${t.id}">${T(t.lat,t.cyr)}</button>`).join("")}</div>
     <button class="btn" id="check" disabled>Check</button>`;
   const lineEl=st.querySelector("#line"), check=st.querySelector("#check");
-  const draw=()=>{ lineEl.innerHTML=chosen.map(id=>{const t=c.tiles[id]; return `<button class="wt" data-back="${id}"><span class="mk">${esc(t.lat)}</span><span class="cy">${esc(t.cyr)}</span></button>`;}).join(""); applyCyr();
+  const draw=()=>{ lineEl.innerHTML=chosen.map(id=>{const t=c.tiles[id]; return `<button class="wt" data-back="${id}">${T(t.lat,t.cyr)}</button>`;}).join(""); applyCyr();
     lineEl.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{ const id=+b.dataset.back; chosen.splice(chosen.indexOf(id),1); st.querySelector(`#bank [data-id="${id}"]`).classList.remove("used"); draw(); });
     check.disabled=!chosen.length; };
   st.querySelectorAll("#bank .wt").forEach(b=>b.onclick=()=>{ if(b.classList.contains("used")) return; chosen.push(+b.dataset.id); b.classList.add("used"); draw(); });
   const done=timeout=>{
     const frac=speedFrac(); freezeTimer(); st.querySelectorAll(".wt").forEach(b=>b.disabled=true); check.disabled=true;
     const built=chosen.map(id=>c.tiles[id].lat);
-    const ok=!timeout && built.map(t=>t.toLowerCase()).join(" ")===toks(it.lat).map(t=>t.toLowerCase()).join(" ");
-    if(ok){ gain(150+75*frac, it); lineEl.querySelectorAll(".wt").forEach(w=>w.classList.add("good")); setTimeout(next, 1000); return; }
+    const ok=!timeout && orderOk(it, built);
+    if(ok){ gain(150+75*frac, it, true); lineEl.querySelectorAll(".wt").forEach(w=>w.classList.add("good")); nextIn(1000); return; }
     miss(it);
     const lines=[line("ok", pair(it))];
-    if(built.length) lines.push(line("no", `You wrote <span class="mk">${defLine(built.join(" "))}</span>`));
+    if(built.length) lines.push(line("no", `You wrote <span class="mk">${defLine(built.join(" "),chosen.map(id=>c.tiles[id].cyr).join(" "),cyrFirst())}</span>`));
+    if(it.pat) lines.push(ruleLine(it.pat));
     explain(timeout?"Time's up":"Not quite", lines);
   };
   check.onclick=()=>done(false);
@@ -1127,25 +1713,25 @@ function rBuild(c, st){
 /* match the words */
 function rMatch(c, st){
   const g=c.group, s={sel:null, left:g.length, t0:Date.now(), over:false, bad:new Set()};
-  st.innerHTML=`<p class="qlabel">Match the words</p>
+  st.innerHTML=`<p class="qlabel">${c.label||"Match the words"}</p>
     <div class="board"><div class="col">${shuffle(g).map(it=>`<button class="tile" data-side="L" data-key="${it.key}">${mk(it)}</button>`).join("")}</div>
     <div class="col">${shuffle(g).map(it=>`<button class="tile" data-side="R" data-key="${it.key}">${esc(it.en)}</button>`).join("")}</div></div>`;
   const finish=timeout=>{
     if(s.over) return; s.over=true; freezeTimer();
     if(timeout){
       const leftItems=g.filter(it=>!st.querySelector(`.tile[data-side="L"][data-key="${it.key}"]`).classList.contains("ok"));
-      leftItems.forEach(it=>{ R.missed.includes(it)||R.missed.push(it); noteAnswer(it,false); });
+      leftItems.forEach(it=>{ R.missed.includes(it)||R.missed.push(it); noteAnswer(it,false); notePat(it,false); });
       miss(null);
       explain("Time's up", leftItems.map(it=>line("ok", pair(it))));
       return;
     }
     const secs=(Date.now()-s.t0)/1000;
-    if(!R.relaxed){
+    if(!R.relaxed && !R.noClock){
       const bonus=Math.round(Math.max(0, c.limit-secs)*10);
       if(bonus){ R.score+=bonus; setTimeout(()=>floater("Speed +"+bonus), 250); setScore(); }
       if(!s.bad.size && (!G.fastestMatch || secs<G.fastestMatch)) G.fastestMatch=Math.round(secs*10)/10;
     }
-    setTimeout(next, 800);
+    nextIn(700);
   };
   st.querySelectorAll(".tile").forEach(t=>t.onclick=()=>{
     if(s.over || t.classList.contains("ok")) return;
@@ -1154,7 +1740,7 @@ function rMatch(c, st){
     if(a.dataset.key===t.dataset.key){
       [a,t].forEach(x=>x.classList.add("ok")); s.left--;
       const it=ITEM[t.dataset.key];
-      if(s.bad.has(it.key)){ R.combo++; R.best=Math.max(R.best,R.combo); setScore(); } else gain(50, it);
+      if(s.bad.has(it.key) && R.mode!=="learn"){ R.combo++; R.best=Math.max(R.best,R.combo); setScore(); } else gain(50, it);
       if(!s.left) finish(false);
     } else {
       [a,t].forEach(x=>{ x.classList.remove("bad"); void x.offsetWidth; x.classList.add("bad"); setTimeout(()=>x.classList.remove("bad"),400); });
@@ -1162,7 +1748,7 @@ function rMatch(c, st){
       const A=ITEM[mkTile.dataset.key], B=ITEM[enTile.dataset.key];
       s.bad.add(A.key); miss(A);
       pauseTimer();
-      explain(R.hearts<=0 && !R.relaxed ? "Out of hearts" : "Not a pair", [line("no", pair(A)), line("no", `<b>${esc(B.en)}</b> in Macedonian is <span class="mk"><span class="def" data-def="${esc(B.lat)}">${esc(B.lat)}</span></span> <span class="cy">${esc(B.cyr)}</span>`)],
+      explain(R.hearts<=0 && !R.relaxed ? "Out of hearts" : "Not a pair", [line("no", pair(A)), line("no", `<b>${esc(B.en)}</b> in Macedonian is ${inl(B.lat,B.cyr)}`)],
         ()=>{ if(!R.relaxed && R.hearts<=0){ s.over=true; return endRound(false); } resumeTimer(); });
     }
   });
@@ -1185,73 +1771,74 @@ function startBlitzClock(){
 }
 function startBlitz(){
   stopTimers();
-  R={mode:"blitz", hearts:3, score:0, combo:0, best:0, correct:0, answered:0, missed:[], endAt:Date.now()+60000, t0:Date.now()};
+  R=newRound({mode:"blitz", endAt:Date.now()+60000});
   view="round"; renderCh(); startBlitzClock();
 }
 
 /* ================= Results ================= */
 function endRound(success, quit=false){
   stopTimers();
-  view="result";
-  const Lb=levelOf(G.xp);
+  view="result"; window.scrollTo(0,0);
+  const mode=R.mode, Lb=levelOf(G.xp), opened=new Set(STOPS.filter(openStop).map(x=>x.id)), td=dayNum();
+  const acc = R.answered ? Math.round(R.correct/R.answered*100) : 0, won=success&&!quit;
   G.xp+=R.score; G.bestCombo=Math.max(G.bestCombo,R.best);
   if(R.answered){ G.days[dayKey()]=(G.days[dayKey()]||0)+1; G.bestStreak=Math.max(G.bestStreak, streakDays()); }
-  let stars=0, unlockedNew=null, newBest=false;
-  if(R.mode==="unit"){
-    const u=UNITS[R.ui], rec=U(u.id); rec.plays++;
-    if(success && !quit){
-      G.rounds++; stars=Math.max(1,R.hearts); if(R.hearts===3) G.perfect++;
-      const wasOpen = R.ui+1<UNITS.length ? unlocked(R.ui+1) : true;
-      rec.stars=Math.max(rec.stars, stars);
-      if(!wasOpen && unlocked(R.ui+1)) unlockedNew=UNITS[R.ui+1];
-    }
-    if(R.score>rec.best){ rec.best=R.score; newBest=rec.plays>1; }
-  } else if(R.mode==="blitz"){
-    if(R.score>G.blitzBest){ newBest=G.blitzBest>0; G.blitzBest=R.score; }
+  let st=0, newBest=false;
+  if(R.id){
+    const rec=U(R.id); rec.plays++;
+    if(won){ G.rounds++; st = mode==="unit" ? Math.max(1,R.hearts) : acc>=90?3:acc>=70?2:1; if(mode==="unit"&&R.hearts===3) G.perfect++; rec.stars=Math.max(rec.stars, st); }
+    if(R.score>rec.best){ newBest=rec.best>0; rec.best=R.score; }
   }
+  if(mode==="pat" && won){ const p=G.pat[R.pid]; if(!p) G.pat[R.pid]={b:1,d:td+1}; else if(p.d<=td){ p.b=acc>=80?Math.min(GAPS.length-1,p.b+1):1; p.d=td+GAPS[p.b]; } }
+  if(mode==="daily"){ Object.entries(R.patOk).forEach(([id,ok])=>{ const p=G.pat[id]; if(p){ p.b=ok?Math.min(GAPS.length-1,p.b+1):1; p.d=td+GAPS[p.b]; } }); if(won) G.reviews++; }
+  if(mode==="abc" && won) G.abc[R.aid]=true;
+  if(mode==="blitz" && R.score>G.blitzBest){ newBest=G.blitzBest>0; G.blitzBest=R.score; }
   const La=levelOf(G.xp), got=checkBadges(); save();
-  const acc = R.answered ? Math.round(R.correct/R.answered*100) : 0;
-  const clearedNow = R.mode==="review" ? G.cleared-R.clearedBefore : 0;
-  const head = R.mode==="blitz" ? ["Vreme!","Time's up"]
-    : R.mode==="review" ? ["Bravo!", clearedNow?`${clearedNow} word${clearedNow===1?"":"s"} cleared from your tricky list`:"Review done"]
-    : quit ? ["Pauza","Round stopped"] : success ? (R.hearts===3?["Sovrsheno!","Perfect round"]:["Bravo!","Round cleared"]) : ["Ajde pak!","Out of hearts. Try again"];
-  const ni = R.mode==="unit" ? nextUnit() : null;
-  const label = R.mode==="unit" ? esc(UNITS[R.ui].name) : R.mode==="blitz" ? "Blitz" : "Tricky words";
-  const trLeft = trickyItems().length;
+  const fresh_=STOPS.filter(x=>openStop(x)&&!opened.has(x.id)), ns=nextStop(), clearedNow=mode==="review"?G.cleared-R.clearedBefore:0;
+  const dueLeft=dueItems().length+duePats().length*2, trLeft=trickyItems().length, here=R.id?STOPBY[R.id]:null;
+  if(won && here && openCh){ openCh=new Set([ns.ci]); }
+  const head = mode==="blitz" ? ["Vreme!","Time's up"]
+    : quit ? ["Pauza","Stopped early"]
+    : mode==="review" ? ["Bravo!", clearedNow?`${clearedNow} word${clearedNow===1?"":"s"} cleared from your tricky list`:"Review done"]
+    : mode==="daily" ? ["Bravo!", dueLeft?`${dueLeft} still due today`:"All caught up for today"]
+    : !success ? ["Ajde pak!","Out of hearts. Try again"]
+    : (mode==="unit"?R.hearts===3:acc===100) ? ["Sovrsheno!","Nothing missed"] : ["Bravo!",{unit:"Round cleared",pat:"Pattern practised",talk:"Conversation done",abc:"Lesson done"}[mode]];
+  const label = here?esc(here.name):{blitz:"Blitz",review:"Tricky words",daily:"Daily review",abc:"Read Cyrillic"}[mode];
+  const B=[]; const add=(t,f)=>B.push([t,f]);
+  const redo={blitz:startBlitz,review:startReview,daily:startDaily,unit:()=>startRound(R0.ui),pat:()=>startPattern(R0.pid),talk:()=>startTalk(R0.tid),abc:()=>startAbc(R0.aid)}, R0=R;
+  if(mode==="blitz") add("Play Blitz again",redo.blitz);
+  else if(mode==="abc"){ add(won?"More letters":"Try again", won?alphabetView:redo.abc); }
+  else if(mode==="review"){ if(trLeft) add(`Review again (${trLeft} left)`,redo.review); }
+  else if(mode==="daily"){ if(dueLeft) add(`Keep going (${dueLeft} due)`,redo.daily); add(stopLabel(ns),()=>startStop(ns)); }
+  else if(won){ if(ns!==here) add(`Next: ${stopLabel(ns)}`,()=>startStop(ns)); add(st<3?"Replay for 3 stars":"Play again",redo[mode]); }
+  else add("Try again",redo[mode]);
+  if(mode!=="daily" && dueLeft && mode!=="review") add(`Daily review (${dueLeft} due)`,startDaily);
+  add("Home",home);
   app.innerHTML=`<div class="res">
     <div><h1>${head[0]}</h1><p class="sub">${head[1]} · ${label}</p></div>
-    ${R.mode==="unit"?`<div class="bigstars">${[1,2,3].map(n=>`<span class="s${n} ${stars>=n?"pop":""}" style="animation-delay:${n*0.18}s">${I.star(stars>=n)}</span>`).join("")}</div>`:""}
+    ${here?`<div class="bigstars">${[1,2,3].map(n=>`<span class="s${n} ${st>=n?"pop":""}" style="animation-delay:${n*0.18}s">${I.star(st>=n)}</span>`).join("")}</div>`:""}
     <div class="rcard">
       <div style="text-align:center"><div class="score num" style="font-size:2.4rem;color:var(--ink)" id="countup">0</div>
-        <div style="font-weight:800;color:var(--muted)">${newBest?"New best score!":R.mode==="blitz"?`Best ${fmt(G.blitzBest)}`:"points"}</div></div>
+        <div style="font-weight:800;color:var(--muted)">${newBest?"New best score!":mode==="blitz"?`Best ${fmt(G.blitzBest)}`:"points"}</div></div>
       <div class="rstats"><div class="num">${acc}%<span>Accuracy</span></div><div class="num">${R.best}<span>Best combo</span></div><div class="num">${streakDays()}<span>Day streak</span></div></div>
       ${La>Lb?`<div class="lvup">Level up! You're now level ${La} · ${titleOf(La)[1]} (${titleOf(La)[2]})</div>`:""}
-      ${unlockedNew?`<div class="unlock">New unit unlocked: ${esc(unlockedNew.name)}</div>`:""}
+      ${fresh_.length?`<div class="unlock">Unlocked: ${fresh_.map(x=>esc(x.name)).join(", ")}</div>`:""}
       ${got.length?`<div class="newb">${got.map(b=>`<div>${I[b.ic].replace(/#2b1608/g,"#c98b00")}${esc(b.name)}</div>`).join("")}</div>`:""}
-      ${R.missed.length?`<div class="miss"><h3>Added to your tricky words</h3><ul>${R.missed.map(it=>`<li><div>${mk(it)}</div><div class="en">${esc(it.en)}</div></li>`).join("")}</ul></div>`:""}
+      ${R.missed.length?`<div class="miss"><h3>${mode==="pat"?"Worth another look":"These will come back in your review"}</h3><ul>${R.missed.map(it=>`<li><div>${mk(it)}</div><div class="en">${esc(it.en)}</div></li>`).join("")}</ul></div>`:""}
     </div>
-    <div class="acts">
-      ${R.mode==="blitz"?`<button class="btn" id="again">Play Blitz again</button>`
-        : R.mode==="review" ? (trLeft?`<button class="btn" id="again">Review again (${trLeft} left)</button>`:"")
-        : success&&!quit ? (ni!==R.ui?`<button class="btn" id="nextU">Next: ${esc(UNITS[ni].name)}</button><button class="btn cream" id="again">Replay for ${stars<3?"3 stars":"a higher score"}</button>`:`<button class="btn" id="again">Play again${stars<3?" for 3 stars":""}</button>`)
-        : `<button class="btn" id="again">Try again</button>`}
-      ${R.mode!=="review" && trLeft ? `<button class="btn cream" id="rev">Review tricky words (${trLeft})</button>`:""}
-      <button class="btn cream" id="home">Map</button>
-    </div></div>`;
+    <div class="acts">${B.map((b,i)=>`<button class="btn ${i?"cream":""}" data-b="${i}">${b[0]}</button>`).join("")}</div></div>`;
   applyCyr();
-  const ui=R.ui, mode=R.mode;
-  const ag=document.getElementById("again"); if(ag) ag.onclick=()=> mode==="blitz"?startBlitz():mode==="review"?startReview():startRound(ui);
-  const nx=document.getElementById("nextU"); if(nx) nx.onclick=()=>enterUnit(ni);
-  const rv=document.getElementById("rev"); if(rv) rv.onclick=startReview;
-  document.getElementById("home").onclick=home;
+  app.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>B[+b.dataset.b][1]());
   const el=document.getElementById("countup"), target=R.score, t0=performance.now();
   const step=t=>{ const p=Math.min(1,(t-t0)/900); el.textContent=fmt(target*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
   got.forEach((b,i)=>setTimeout(()=>toast(b), 600+i*1200));
 }
 
+
 /* ================= My words ================= */
 let wordsFilter="all";
+const whenDue = v => { const n=v.d-dayNum(); return n<=0?"review today":n===1?"review tomorrow":n<14?`review in ${n} days`:`review in ${Math.round(n/7)} weeks`; };
 function wordsView(){
   view="words"; stopTimers();
   const counts={known:0, learning:0, tricky:0, new:0}; ITEMS.forEach(it=>counts[status(it)]++);
@@ -1265,11 +1852,11 @@ function wordsView(){
       <button class="vt new ${wordsFilter==="new"?"on":""}" data-f="new"><b class="num">${counts.new}</b><span>Not yet</span></button>
     </div>
     <div class="vbar" aria-label="${counts.known} of ${ITEMS.length} known">${["known","learning","tricky"].map(k=>`<i class="${k}" style="width:${counts[k]/ITEMS.length*100}%"></i>`).join("")}</div>
-    <p class="vnote">${counts.known} of ${ITEMS.length} words and phrases known. A word counts as known after 3 right answers with no recent misses.${wordsFilter!=="all"?` <button class="linkbtn" data-f="all">Show all</button>`:""}</p>
+    <p class="vnote">${counts.known} of ${ITEMS.length} words and phrases known. A word counts as known once you remember it on 3 separate days.${wordsFilter!=="all"?` <button class="linkbtn" data-f="all">Show all</button>`:""}</p>
     ${tr?`<button class="btn" id="rev" style="margin-bottom:14px">Review tricky words (${tr})</button>`:""}
     ${UNITS.map(u=>{ const list=u.items.filter(show); if(!list.length) return "";
       return `<div class="panel"><h2>${esc(u.name)}</h2><ul class="wl">${list.map(it=>{ const v=G.vocab[it.key]; const st=status(it);
-        return `<li><div>${mk(it)}</div><div class="en">${esc(it.en)}<i class="st ${st}">${st==="new"?"not yet":st}${v?` · ${v.c}✓ ${v.w}✗`:""}</i></div></li>`; }).join("")}</ul></div>`; }).join("") || `<p class="vnote">Nothing here yet.</p>`}`;
+        return `<li><div>${mk(it)}</div><div class="en">${esc(it.en)}<i class="st ${st}">${st==="new"?"not yet":st}${v?` · ${v.c}✓ ${v.w}✗`:""}${v&&st!=="tricky"?`<em>${whenDue(v)}</em>`:""}</i></div></li>`; }).join("")}</ul></div>`; }).join("") || `<p class="vnote">Nothing here yet.</p>`}`;
   applyCyr();
   document.getElementById("back").onclick=home;
   app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ wordsFilter = wordsFilter===b.dataset.f ? "all" : b.dataset.f; wordsView(); });
@@ -1289,8 +1876,11 @@ function settingsView(msg){
   view="settings";
   const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
   app.innerHTML=`<div class="ph"><button class="quit" id="back" aria-label="Back">${I.x}</button><h1>Settings</h1></div>
-    <div class="panel"><div class="srow"><div><b>Show Cyrillic</b><p>Small Cyrillic under each Macedonian word.</p></div><button class="switch" id="cyr" aria-pressed="${G.cyr}" aria-label="Show Cyrillic"></button></div></div>
-    <div class="panel"><div class="srow"><div><b>Unlock every unit</b><p>Skip ahead on the map without earning stars first.</p></div><button class="switch" id="all" aria-pressed="${G.openAll}" aria-label="Unlock every unit"></button></div></div>
+    <div class="panel"><h2>Writing</h2><p>Choose which alphabet is large. Try Cyrillic first once you've done the alphabet lessons.</p>
+      <div class="seg" role="group" aria-label="Writing">${[["both","Latin first"],["cyr","Cyrillic first"],["lat","Latin only"]].map(([k,n])=>`<button data-s="${k}" aria-pressed="${G.script===k}">${n}</button>`).join("")}</div>
+      <div class="segx">${T("dobro utro","добро утро")}</div></div>
+    <div class="panel"><div class="srow"><div><b>Round timer</b><p>The first time you play a unit is always untimed. Turn this off to never have a clock, except in Blitz.</p></div><button class="switch" id="clk" aria-pressed="${G.clock}" aria-label="Round timer"></button></div></div>
+    <div class="panel"><div class="srow"><div><b>Unlock every unit</b><p>Skip ahead on the path without earning stars first.</p></div><button class="switch" id="all" aria-pressed="${G.openAll}" aria-label="Unlock every unit"></button></div></div>
     ${standalone?"":`<div class="panel"><h2>Install on your iPhone</h2><ol><li>Open this page in Safari.</li><li>Tap the Share button, then “Add to Home Screen”.</li><li>Open Zbor Igra from its new icon. It runs full-screen and works offline.</li></ol></div>`}
     <div class="panel"><h2>Back up your progress</h2>
       <p>Progress is saved on this device. Copy this code somewhere safe (Notes works) to restore it on a new phone.</p>
@@ -1303,7 +1893,9 @@ function settingsView(msg){
     </div>
     <div class="panel" id="resetBox"><h2>Start over</h2><p>Erase your level, stars, streak, words and badges on this device.</p><button class="btn cream" id="reset">Reset progress</button></div>`;
   document.getElementById("back").onclick=home;
-  document.getElementById("cyr").onclick=e=>{ G.cyr=!G.cyr; save(); e.currentTarget.setAttribute("aria-pressed",G.cyr); applyCyr(); };
+  app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ G.script=b.dataset.s; save(); settingsView(); });
+  document.getElementById("clk").onclick=e=>{ G.clock=!G.clock; save(); e.currentTarget.setAttribute("aria-pressed",G.clock); };
+  applyCyr();
   document.getElementById("all").onclick=e=>{ G.openAll=!G.openAll; save(); e.currentTarget.setAttribute("aria-pressed",G.openAll); };
   document.getElementById("copy").onclick=async()=>{
     const ta=document.getElementById("code");
@@ -1312,7 +1904,7 @@ function settingsView(msg){
   };
   document.getElementById("doRestore").onclick=()=>{
     const v=document.getElementById("restore").value.trim();
-    try{ const d=JSON.parse(decodeURIComponent(escape(atob(v)))); if(!d || typeof d.xp!=="number") throw 0; G=Object.assign(fresh(), d); save(); applyCyr(); settingsView(["ok","Progress restored."]); }
+    try{ const d=JSON.parse(decodeURIComponent(escape(atob(v)))); if(!d || typeof d.xp!=="number") throw 0; G=migrate(d); save(); applyCyr(); settingsView(["ok","Progress restored."]); }
     catch(e){ settingsView(["no","That code didn't work. Check that you pasted all of it."]); }
   };
   document.getElementById("reset").onclick=()=>{
@@ -1334,7 +1926,8 @@ document.addEventListener("visibilitychange", ()=>{
   }
 });
 
-applyCyr();
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+save(); applyCyr();
 home();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
